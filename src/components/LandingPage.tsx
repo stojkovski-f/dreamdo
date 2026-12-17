@@ -1,5 +1,6 @@
 "use client";
 
+import { LandingShowcaseSliderSlot } from "@/components/LandingShowcaseSliderSlot";
 import { isDemoProvisioningEnabledClient } from "@/lib/demo-env";
 import Image from "next/image";
 import Link from "next/link";
@@ -148,6 +149,8 @@ export function LandingPage() {
             </article>
           ))}
         </section>
+
+        <LandingShowcaseSliderSlot />
 
         <section className="mt-16 rounded-2xl border border-black/10 bg-zinc-900 px-8 py-10 text-center text-zinc-100 dark:border-white/10 dark:bg-zinc-800">
           <h2 className="font-landing text-2xl md:text-3xl">
