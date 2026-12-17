@@ -14,7 +14,8 @@
     "start": "next start",
     "lint": "eslint",
     "db:backfill-filip": "tsx scripts/backfill-filip-user.ts",
-    "db:studio": "tsx scripts/db-studio.ts"
+    "db:studio": "tsx scripts/db-studio.ts",
+    "db:seed-feelings": "tsx scripts/seed-default-feelings.ts"
   },
   "dependencies": {
     "@prisma/adapter-better-sqlite3": "^7.10.1",

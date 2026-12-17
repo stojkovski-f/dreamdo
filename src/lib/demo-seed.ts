@@ -1,9 +1,11 @@
 import { ObjectiveType, ProjectStatus } from "@/generated/prisma/enums";
+import { ensureDefaultFeelings } from "@/lib/default-feelings";
 import { GENERAL_TASKS_PROJECT_NAME } from "@/lib/general-tasks-project";
 import { prisma } from "@/lib/prisma";
 import { startOfIsoWeek } from "@/lib/task-repeating";
 
 export async function seedDemoUser(userId: string) {
+  await ensureDefaultFeelings();
   const feelings = await prisma.feeling.findMany({
     orderBy: { sortOrder: "asc" },
     take: 3,

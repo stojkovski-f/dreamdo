@@ -1,3 +1,4 @@
+import { ensureDefaultFeelings } from "@/lib/default-feelings";
 import { prisma } from "@/lib/prisma";
 
 export type FeelingOption = {
@@ -7,6 +8,7 @@ export type FeelingOption = {
 };
 
 export async function loadFeelingOptions(): Promise<FeelingOption[]> {
+  await ensureDefaultFeelings();
   return prisma.feeling.findMany({
     orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
     select: { id: true, name: true, emoji: true },

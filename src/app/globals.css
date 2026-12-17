@@ -23,5 +23,15 @@ body {
 }
 
 .font-landing {
-  font-family: "Segoe Script", "Brush Script MT", "Snell Roundhand", cursive;
+  font-family:
+    ui-sans-serif,
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    Roboto,
+    "Helvetica Neue",
+    Arial,
+    sans-serif;
+  font-weight: 600;
+  letter-spacing: -0.025em;
 }

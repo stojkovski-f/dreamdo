@@ -108,7 +108,7 @@ export function LandingPage() {
           <p className="text-xs font-medium uppercase tracking-[0.25em] text-zinc-500">
             Time to work on your stuff.
           </p>
-          <h1 className="font-landing mt-4 text-4xl leading-tight text-foreground md:text-6xl md:leading-[1.1]">
+          <h1 className="font-landing mt-4 text-4xl font-semibold tracking-tight text-foreground md:text-6xl md:leading-[1.1]">
             Personal productivity unlocked.
           </h1>
           <p className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-zinc-600 dark:text-zinc-300">

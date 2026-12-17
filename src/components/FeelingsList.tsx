@@ -1,4 +1,5 @@
 import { requireUser } from "@/lib/auth/require-user";
+import { ensureDefaultFeelings } from "@/lib/default-feelings";
 import { prisma } from "@/lib/prisma";
 import { connection } from "next/server";
 
@@ -12,6 +13,7 @@ function yearBoundsFor(date: Date) {
 
 export async function FeelingsList() {
   await connection();
+  await ensureDefaultFeelings();
   const user = await requireUser();
   const { start: yearStart, end: yearEnd } = yearBoundsFor(new Date());
 
