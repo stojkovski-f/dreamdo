@@ -1,3 +1,7 @@
+import {
+  isPostgresDatabaseUrl,
+  resolveApplicationDatabaseUrl,
+} from "@/lib/database-url";
 import { PrismaBetterSqlite3 } from "@prisma/adapter-better-sqlite3";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "@/generated/prisma/client";
@@ -5,17 +9,13 @@ import fs from "node:fs";
 import path from "node:path";
 import pg from "pg";
 
-function isPostgresDatabaseUrl(url: string) {
-  return url.startsWith("postgres://") || url.startsWith("postgresql://");
-}
-
 const globalForPrisma = globalThis as unknown as {
   prisma?: PrismaClient;
   prismaClientStamp?: string;
 };
 
 function createPrismaClient() {
-  const databaseUrl = process.env.DATABASE_URL ?? "file:./dev.db";
+  const databaseUrl = resolveApplicationDatabaseUrl();
 
   if (isPostgresDatabaseUrl(databaseUrl)) {
     const pool = new pg.Pool({ connectionString: databaseUrl });
