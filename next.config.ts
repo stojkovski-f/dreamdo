@@ -1,7 +1,12 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  serverExternalPackages: [
+    "@prisma/client",
+    "prisma",
+    "better-sqlite3",
+    "pg",
+  ],
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {

@@ -1,0 +1,189 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+//
+// Local dev: SQLite (`prisma7.config.ts`). Postgres track: edit here, then
+// `npm run db:postgres:sync-schema` and `npm run db:postgres:migration -- <name>`.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+enum ProjectStatus {
+  idle
+  active
+  done
+  closed
+}
+
+enum ObjectiveType {
+  percent
+  number
+  todo
+}
+
+enum UserKind {
+  member
+  demo
+}
+
+model User {
+  id           String    @id @default(cuid())
+  kind         UserKind  @default(member)
+  name         String
+  email        String    @unique
+  passwordHash String
+  expiresAt    DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  projects           Project[]
+  userFeelings       UserFeeling[]
+  identityStatements IdentityStatement[]
+
+  @@index([kind, expiresAt])
+}
+
+model ReleaseSubscriber {
+  id          String   @id @default(cuid())
+  email       String   @unique
+  consentedAt DateTime
+  rating      Int?
+  feedback    String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @default(now()) @updatedAt
+}
+
+model Project {
+  id          String          @id @default(cuid())
+  userId      String
+  user        User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name        String
+  goal        String?
+  description String?
+  status      ProjectStatus   @default(idle)
+  isPrio      Boolean         @default(false)
+  startDate   DateTime?
+  targetDate  DateTime?
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+  nextTaskId  String?         @unique
+  nextTask    Task?           @relation("ProjectNextTask", fields: [nextTaskId], references: [id], onDelete: SetNull)
+  updates     ProjectUpdate[]
+  tasks       Task[]
+  milestones  Milestone[]
+  objectives  Objective[]
+
+  @@index([userId])
+}
+
+model Milestone {
+  id            String   @id @default(cuid())
+  title         String
+  description   String?
+  isAchievement Boolean  @default(false)
+  projectId     String
+  project       Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  feelingId     String?
+  feeling       Feeling? @relation(fields: [feelingId], references: [id], onDelete: SetNull)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([projectId])
+  @@index([feelingId])
+}
+
+model Task {
+  id        String   @id @default(cuid())
+  name      String
+  done      Boolean  @default(false)
+  count     Int      @default(1)
+  checked   Int      @default(0)
+  projectId    String?
+  project      Project?  @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  nextStepForProject Project? @relation("ProjectNextTask")
+  scheduledAt  DateTime?
+  repeating             String    @default("-------")
+  repeatingWeekStart    DateTime?
+  repeatingMonthly      Boolean   @default(false)
+  repeatingMonthWeeks   String    @default("0000")
+  createdAt           DateTime  @default(now())
+
+  @@index([projectId])
+}
+
+model ProjectUpdate {
+  id        String   @id @default(cuid())
+  comment   String
+  date      DateTime @default(now())
+  projectId String
+  project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+}
+
+/// Default feelings catalog — shared by all users (milestones/objectives reference these today).
+model Feeling {
+  id         String      @id @default(cuid())
+  name       String      @unique
+  emoji      String
+  sortOrder  Int         @default(0)
+  createdAt  DateTime    @default(now())
+  updatedAt  DateTime    @updatedAt
+  milestones Milestone[]
+  objectives Objective[]
+}
+
+/// Per-user feelings (future UI); not wired to milestones/objectives yet.
+model UserFeeling {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name      String
+  emoji     String
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([userId, name])
+  @@index([userId])
+  @@map("user_feeling")
+}
+
+model Objective {
+  id          String        @id @default(cuid())
+  title       String
+  description String?
+  type        ObjectiveType @default(percent)
+  percent     Int           @default(0)
+  count       Int           @default(0)
+  total       Int           @default(0)
+  done                        Boolean       @default(false)
+  createMilestoneWhenReached  Boolean       @default(true)
+  milestoneCreated            Boolean       @default(false)
+  feelingId                   String?
+  feeling                     Feeling?      @relation(fields: [feelingId], references: [id], onDelete: SetNull)
+  projectId   String
+  project     Project       @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  @@index([projectId])
+  @@index([feelingId])
+}
+
+model IdentityStatement {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  iam       String
+  because   String
+  when      String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+  @@map("identity_statement")
+}
