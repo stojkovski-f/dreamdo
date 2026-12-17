@@ -1,5 +1,6 @@
 "use client";
 
+import { useMobileNav } from "@/components/MobileNav";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -35,16 +36,19 @@ function NavLink({
   label,
   active,
   nested = false,
+  onNavigate,
 }: {
   href: string;
   label: React.ReactNode;
   active: boolean;
   nested?: boolean;
+  onNavigate?: () => void;
 }) {
   return (
     <Link
       href={href}
       aria-current={active ? "page" : undefined}
+      onClick={onNavigate}
       className={`${linkClass(active)} ${nested ? "ml-4" : ""}`}
     >
       {label}
@@ -59,6 +63,7 @@ function CollapsibleSection({
   onToggle,
   items,
   pathname,
+  onNavigate,
 }: {
   id: string;
   label: string;
@@ -66,6 +71,7 @@ function CollapsibleSection({
   onToggle: () => void;
   items: readonly { href: string; label: string }[];
   pathname: string;
+  onNavigate?: () => void;
 }) {
   return (
     <div>
@@ -93,6 +99,7 @@ function CollapsibleSection({
               label={item.label}
               active={pathname === item.href}
               nested
+              onNavigate={onNavigate}
             />
           ))}
         </div>
@@ -103,6 +110,7 @@ function CollapsibleSection({
 
 export function Sidebar({ topPrioLabel }: { topPrioLabel: React.ReactNode }) {
   const pathname = usePathname();
+  const { open: mobileOpen, closeNav } = useMobileNav();
   const [visionOpen, setVisionOpen] = useState(true);
   const [planningOpen, setPlanningOpen] = useState(true);
   const [progressOpen, setProgressOpen] = useState(true);
@@ -122,12 +130,21 @@ export function Sidebar({ topPrioLabel }: { topPrioLabel: React.ReactNode }) {
     if (onProgressPage) setProgressOpen(true);
   }, [onProgressPage]);
 
+  useEffect(() => {
+    closeNav();
+  }, [pathname, closeNav]);
+
   return (
-    <aside className="flex min-h-screen w-56 shrink-0 flex-col border-r border-black/10 bg-zinc-50 dark:border-white/10 dark:bg-zinc-950">
-      <nav className="flex flex-1 flex-col gap-1 p-3" aria-label="Main">
+    <aside
+      className={`fixed inset-y-0 left-0 z-50 flex w-56 max-w-[85vw] flex-col border-r border-black/10 bg-zinc-50 transition-transform duration-200 ease-out dark:border-white/10 dark:bg-zinc-950 md:static md:z-auto md:max-w-none md:shrink-0 md:translate-x-0 ${
+        mobileOpen ? "translate-x-0" : "-translate-x-full md:translate-x-0"
+      }`}
+    >
+      <nav className="flex flex-1 flex-col gap-1 overflow-y-auto p-3" aria-label="Main">
         <Link
           href="/home"
           aria-current={pathname === "/home" ? "page" : undefined}
+          onClick={closeNav}
           className={`mb-2 block w-full rounded-md border px-3 py-2 text-center text-sm font-medium ${
             pathname === "/home"
               ? "border-foreground bg-foreground text-background"
@@ -140,11 +157,13 @@ export function Sidebar({ topPrioLabel }: { topPrioLabel: React.ReactNode }) {
           href="/projects"
           label={topPrioLabel}
           active={pathname === "/projects"}
+          onNavigate={closeNav}
         />
         <NavLink
           href="/tasks"
           label="tasks"
           active={pathname === "/tasks"}
+          onNavigate={closeNav}
         />
         <CollapsibleSection
           id="vision-items"
@@ -153,6 +172,7 @@ export function Sidebar({ topPrioLabel }: { topPrioLabel: React.ReactNode }) {
           onToggle={() => setVisionOpen((open) => !open)}
           items={visionItems}
           pathname={pathname}
+          onNavigate={closeNav}
         />
 
         <CollapsibleSection
@@ -162,6 +182,7 @@ export function Sidebar({ topPrioLabel }: { topPrioLabel: React.ReactNode }) {
           onToggle={() => setPlanningOpen((open) => !open)}
           items={planningItems}
           pathname={pathname}
+          onNavigate={closeNav}
         />
 
         <CollapsibleSection
@@ -171,11 +192,13 @@ export function Sidebar({ topPrioLabel }: { topPrioLabel: React.ReactNode }) {
           onToggle={() => setProgressOpen((open) => !open)}
           items={progressItems}
           pathname={pathname}
+          onNavigate={closeNav}
         />
         <NavLink
           href="/calendar"
           label="calendar"
           active={pathname === "/calendar"}
+          onNavigate={closeNav}
         />
       </nav>
       <div className="border-t border-black/10 p-3 dark:border-white/10">
@@ -183,6 +206,7 @@ export function Sidebar({ topPrioLabel }: { topPrioLabel: React.ReactNode }) {
           href="/help"
           label="Help"
           active={pathname === "/help"}
+          onNavigate={closeNav}
         />
       </div>
     </aside>

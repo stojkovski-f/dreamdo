@@ -167,7 +167,7 @@ export function MilestonesListTable({
         {milestones.map((milestone) => (
           <li
             key={milestone.id}
-            className="grid grid-cols-[2rem_2rem_minmax(0,1fr)_minmax(0,1.4fr)_minmax(0,0.85fr)] items-start gap-x-4 border-b border-black/10 py-3 text-sm dark:border-white/10"
+            className="grid grid-cols-[2rem_2rem_minmax(0,1fr)] items-start gap-x-3 border-b border-black/10 py-3 text-sm md:grid-cols-[2rem_2rem_minmax(0,1fr)_minmax(0,1.4fr)_minmax(0,0.85fr)] md:gap-x-4 dark:border-white/10"
           >
             <span className="flex justify-center pt-0.5">
               {milestone.isAchievement ? (
@@ -180,26 +180,35 @@ export function MilestonesListTable({
             >
               {milestone.feelingEmoji}
             </span>
-            <div className="flex min-w-0 items-start gap-2">
-              <p className="min-w-0 font-medium text-foreground">
-                {milestone.title}
-              </p>
-              <button
-                type="button"
-                onClick={() => setEditing(milestone)}
-                aria-label={`Edit ${milestone.title}`}
-                className="shrink-0 rounded-md p-1 text-zinc-500 hover:bg-black/5 hover:text-foreground dark:hover:bg-white/10"
+            <div className="flex min-w-0 flex-col gap-0.5">
+              <div className="flex min-w-0 items-start gap-2">
+                <p className="min-w-0 font-medium text-foreground">
+                  {milestone.title}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setEditing(milestone)}
+                  aria-label={`Edit ${milestone.title}`}
+                  className="shrink-0 rounded-md p-1 text-zinc-500 hover:bg-black/5 hover:text-foreground dark:hover:bg-white/10"
+                >
+                  <EditIcon className="size-4" />
+                </button>
+              </div>
+              <Link
+                href={`/projects/${milestone.projectId}`}
+                prefetch={false}
+                className="min-w-0 truncate text-xs text-zinc-500 hover:text-foreground hover:underline md:hidden"
               >
-                <EditIcon className="size-4" />
-              </button>
+                {milestone.projectName}
+              </Link>
             </div>
-            <p className="min-w-0 whitespace-pre-wrap text-zinc-500">
+            <p className="hidden min-w-0 whitespace-pre-wrap text-zinc-500 md:block">
               {milestone.description ?? ""}
             </p>
             <Link
               href={`/projects/${milestone.projectId}`}
               prefetch={false}
-              className="min-w-0 text-zinc-500 hover:text-foreground hover:underline"
+              className="hidden min-w-0 text-zinc-500 hover:text-foreground hover:underline md:block"
             >
               {milestone.projectName}
             </Link>

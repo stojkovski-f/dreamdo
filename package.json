@@ -6,7 +6,7 @@
     "postinstall": "prisma generate",
     "dev": "prisma generate && next dev",
     "build": "next build",
-    "build:vercel": "npm run db:postgres:sync-schema && prisma generate --config prisma7.postgres.config.ts && prisma migrate deploy --config prisma7.postgres.config.ts && next build",
+    "build:vercel": "npm run db:postgres:sync-schema && tsx scripts/assert-postgres-migrate-env.ts && prisma generate --config prisma7.postgres.config.ts && prisma migrate deploy --config prisma7.postgres.config.ts && next build",
     "db:postgres:sync-schema": "tsx scripts/sync-postgres-schema.ts",
     "db:postgres:diff": "tsx scripts/db-postgres-diff.ts",
     "db:postgres:migration": "tsx scripts/db-postgres-migration.ts",

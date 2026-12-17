@@ -7,7 +7,7 @@ import { prisma } from "@/lib/prisma";
 import { connection } from "next/server";
 import { Suspense } from "react";
 
-const foldedStatuses = ["idle", "done", "closed"] as const;
+const sectionStatuses = ["active", "idle", "done", "closed"] as const;
 
 function describeLastUpdated(updatedAt: Date, now: Date) {
   const days = daysSince(updatedAt, now);
@@ -76,12 +76,7 @@ async function Projects() {
   }
 
   const now = new Date();
-  const active = projects
-    .filter((project) => project.status === "active")
-    .sort(byPriorityThenDate)
-    .map((project) => toRow(project, lastUpdates.get(project.id), now));
-
-  const sections = foldedStatuses.flatMap((status) => {
+  const sections = sectionStatuses.flatMap((status) => {
     const rows = projects
       .filter((project) => project.status === status)
       .sort(byPriorityThenDate)
@@ -89,12 +84,12 @@ async function Projects() {
     return rows.length > 0 ? [{ status, projects: rows }] : [];
   });
 
-  return <ProjectList active={active} sections={sections} />;
+  return <ProjectList sections={sections} />;
 }
 
 export default function ProjectsPage() {
   return (
-    <div className="px-8 pt-10">
+    <div className="px-4 pt-6 md:px-8 md:pt-10">
       <div className="mx-auto w-full xl:w-1/2 xl:min-w-0">
         <Suspense>
           <Projects />

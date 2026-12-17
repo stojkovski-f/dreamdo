@@ -5,6 +5,9 @@ import { prisma } from "@/lib/prisma";
 import { startOfIsoWeek } from "@/lib/task-repeating";
 
 export async function seedDemoUser(userId: string) {
+  const existingProjects = await prisma.project.count({ where: { userId } });
+  if (existingProjects > 0) return;
+
   await ensureDefaultFeelings();
   const feelings = await prisma.feeling.findMany({
     orderBy: { sortOrder: "asc" },

@@ -10,6 +10,11 @@ function demoSlug() {
   return randomBytes(4).toString("hex");
 }
 
+/** Tasks left with no project after old deletes — must not attach to another user. */
+export async function deleteOrphanedTasks() {
+  await prisma.task.deleteMany({ where: { projectId: null } });
+}
+
 /** Removes orphaned demo users past `expiresAt` (e.g. tab closed before cleanup). */
 export async function purgeExpiredDemoUsers() {
   await prisma.user.deleteMany({
@@ -18,9 +23,12 @@ export async function purgeExpiredDemoUsers() {
       expiresAt: { lte: new Date() },
     },
   });
+  await deleteOrphanedTasks();
 }
 
 export async function createDemoUserSession() {
+  await deleteOrphanedTasks();
+
   const slug = demoSlug();
   const email = `demo_user_${slug}@dreamdo.demo`;
   const passwordHash = await bcrypt.hash(randomBytes(16).toString("hex"), 10);
@@ -49,7 +57,20 @@ export async function endDemoSession(userId: string) {
   await clearSessionCookie();
   if (user?.kind === UserKind.demo) {
     await prisma.user.delete({ where: { id: userId } });
+    await deleteOrphanedTasks();
   }
+}
+
+/** Deletes the user row when the session is a demo (e.g. before starting a new demo). */
+export async function endDemoSessionIfActive(userId: string | null) {
+  if (!userId) return;
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+    select: { kind: true },
+  });
+  if (user?.kind !== UserKind.demo) return;
+  await prisma.user.delete({ where: { id: userId } });
+  await deleteOrphanedTasks();
 }
 
 export async function isDemoUserExpired(userId: string) {

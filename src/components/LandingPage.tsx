@@ -90,7 +90,7 @@ export function LandingPage() {
         <nav className="flex items-center gap-5 text-sm font-medium">
           <Link
             href="/signup"
-            className="text-zinc-600 hover:text-foreground dark:text-zinc-400 dark:hover:text-zinc-100"
+            className="hidden text-zinc-600 hover:text-foreground sm:inline dark:text-zinc-400 dark:hover:text-zinc-100"
           >
             Sign up
           </Link>

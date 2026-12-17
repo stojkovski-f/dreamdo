@@ -21,24 +21,90 @@ const updateToneClass = {
 };
 
 const projectRowGridClass =
-  "grid grid-cols-[minmax(0,1fr)_10.5rem_5.5rem_8.5rem] items-center gap-x-6";
+  "grid grid-cols-1 items-center gap-x-6 md:grid-cols-[minmax(0,1fr)_10.5rem_8.5rem]";
 
-function ProjectGridHeader() {
+function LastUpdatedBadge({
+  project,
+  variant,
+}: {
+  project: ProjectRow;
+  variant: "mobile" | "desktop";
+}) {
+  if (
+    project.status !== "active" ||
+    !project.lastUpdated ||
+    !project.updateTone
+  ) {
+    return null;
+  }
+
+  const toneClass = updateToneClass[project.updateTone];
+
+  if (variant === "mobile") {
+    return (
+      <span
+        className={`flex min-w-0 max-w-[40%] shrink flex-col items-end rounded-md border bg-transparent px-1.5 py-1 text-right md:hidden ${toneClass}`}
+      >
+        <span className="text-[9px] font-medium uppercase leading-none tracking-wide">
+          updated
+        </span>
+        <span className="mt-0.5 w-full truncate text-[10px] leading-snug">
+          {project.lastUpdated}
+        </span>
+      </span>
+    );
+  }
+
   return (
-    <div
-      className={`${projectRowGridClass} border-b border-black/10 pb-2 text-xs font-medium text-zinc-500 dark:border-white/10`}
-      role="row"
+    <span
+      className={`flex w-[10.5rem] flex-col items-end rounded-md border bg-transparent px-2 py-1 text-right ${toneClass}`}
     >
-      <span className="flex min-w-0 items-center gap-2" role="columnheader">
-        <span aria-hidden className="size-2 shrink-0" />
-        Project Name
+      <span className="text-[9px] font-medium uppercase leading-none tracking-wide">
+        updated
       </span>
-      <span role="columnheader">Last Updated</span>
-      <span role="columnheader">Status</span>
-      <span className="text-right" role="columnheader">
-        Target Date
+      <span className="mt-0.5 w-full truncate text-xs leading-snug">
+        {project.lastUpdated}
       </span>
-    </div>
+    </span>
+  );
+}
+
+function DeadlineCell({
+  targetDate,
+  variant,
+}: {
+  targetDate: string | null;
+  variant: "mobile" | "desktop";
+}) {
+  const value = targetDate ?? "—";
+  const shell =
+    "flex flex-col items-end rounded-md border border-black/15 bg-transparent text-right dark:border-white/15";
+  const label = (
+    <span className="text-[9px] font-medium uppercase leading-none tracking-wide text-zinc-500 dark:text-zinc-400">
+      deadline
+    </span>
+  );
+
+  if (variant === "mobile") {
+    return (
+      <span className={`${shell} shrink-0 px-1.5 py-1 md:hidden`}>
+        {label}
+        <span className="mt-0.5 max-w-[5.5rem] truncate text-[10px] leading-snug tabular-nums text-zinc-600 dark:text-zinc-300">
+          {value}
+        </span>
+      </span>
+    );
+  }
+
+  return (
+    <span
+      className={`${shell} ml-auto hidden w-[8.5rem] px-2 py-1 md:flex`}
+    >
+      {label}
+      <span className="mt-0.5 w-full truncate text-xs leading-snug tabular-nums text-zinc-600 dark:text-zinc-300">
+        {value}
+      </span>
+    </span>
   );
 }
 
@@ -51,45 +117,38 @@ function ProjectRows({ projects }: { projects: ProjectRow[] }) {
           role="row"
           className={`${projectRowGridClass} border-b border-black/10 py-3 text-sm dark:border-white/10`}
         >
-          <span className="flex min-w-0 items-center gap-2">
-            <span
-              aria-hidden
-              className={`size-2 shrink-0 rounded-full ${
-                project.isPrio
-                  ? "bg-green-500"
-                  : project.status === "active"
-                    ? "border border-black dark:border-white"
-                    : "invisible"
-              }`}
-            />
-            {project.isPrio ? (
-              <span className="sr-only">priority</span>
-            ) : project.status === "active" ? (
-              <span className="sr-only">active</span>
-            ) : null}
-            <Link
-              href={`/projects/${project.id}`}
-              prefetch={false}
-              className="truncate font-medium hover:underline"
-            >
-              {project.name}
-            </Link>
-          </span>
-          <span className="flex justify-start">
-            {project.status === "active" &&
-            project.lastUpdated &&
-            project.updateTone ? (
+          <div className="flex min-w-0 w-full items-center gap-2 md:contents">
+            <span className="flex min-w-0 flex-1 items-center gap-2 overflow-hidden">
               <span
-                className={`inline-flex w-[10.5rem] items-center justify-center rounded-md border bg-transparent px-2 py-0.5 text-center text-xs leading-tight ${updateToneClass[project.updateTone]}`}
+                aria-hidden
+                className={`size-2 shrink-0 rounded-full ${
+                  project.isPrio
+                    ? "bg-green-500"
+                    : project.status === "active"
+                      ? "border border-black dark:border-white"
+                      : "invisible"
+                }`}
+              />
+              {project.isPrio ? (
+                <span className="sr-only">priority</span>
+              ) : project.status === "active" ? (
+                <span className="sr-only">active</span>
+              ) : null}
+              <Link
+                href={`/projects/${project.id}`}
+                prefetch={false}
+                className="min-w-0 truncate font-medium hover:underline"
               >
-                {project.lastUpdated}
-              </span>
-            ) : null}
+                {project.name}
+              </Link>
+            </span>
+            <LastUpdatedBadge project={project} variant="mobile" />
+            <DeadlineCell targetDate={project.targetDate} variant="mobile" />
+          </div>
+          <span className="hidden justify-end md:flex">
+            <LastUpdatedBadge project={project} variant="desktop" />
           </span>
-          <span className="text-zinc-500">{project.status}</span>
-          <span className="text-right text-xs tabular-nums text-zinc-500">
-            {project.targetDate ?? "—"}
-          </span>
+          <DeadlineCell targetDate={project.targetDate} variant="desktop" />
         </li>
       ))}
     </ul>
@@ -99,11 +158,13 @@ function ProjectRows({ projects }: { projects: ProjectRow[] }) {
 function StatusSection({
   status,
   projects,
+  defaultOpen = false,
 }: {
   status: string;
   projects: ProjectRow[];
+  defaultOpen?: boolean;
 }) {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(defaultOpen);
 
   return (
     <section>
@@ -132,24 +193,18 @@ function StatusSection({
 }
 
 export function ProjectList({
-  active,
   sections,
 }: {
-  active: ProjectRow[];
   sections: { status: string; projects: ProjectRow[] }[];
 }) {
-  const hasProjects =
-    active.length > 0 || sections.some((section) => section.projects.length > 0);
-
   return (
     <div role="table" aria-label="Projects">
-      {hasProjects ? <ProjectGridHeader /> : null}
-      {active.length > 0 ? <ProjectRows projects={active} /> : null}
       {sections.map((section) => (
         <StatusSection
           key={section.status}
           status={section.status}
           projects={section.projects}
+          defaultOpen={section.status === "active"}
         />
       ))}
     </div>

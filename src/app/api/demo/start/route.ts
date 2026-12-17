@@ -1,9 +1,15 @@
 import {
   createDemoUserSession,
+  endDemoSessionIfActive,
   purgeExpiredDemoUsers,
 } from "@/lib/demo-session";
 import { isDemoProvisioningEnabled } from "@/lib/demo-env";
-import { signSessionToken, SESSION_COOKIE } from "@/lib/auth/session";
+import {
+  signSessionToken,
+  SESSION_COOKIE,
+  verifySessionToken,
+} from "@/lib/auth/session";
+import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 
 export async function POST() {
@@ -18,6 +24,10 @@ export async function POST() {
   }
 
   try {
+    const store = await cookies();
+    const existingToken = store.get(SESSION_COOKIE)?.value;
+    await endDemoSessionIfActive(verifySessionToken(existingToken));
+
     await purgeExpiredDemoUsers();
     const { userId, expiresAt } = await createDemoUserSession();
 

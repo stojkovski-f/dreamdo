@@ -21,16 +21,10 @@ export async function assertTaskAccess(taskId: string, userId: string) {
   const task = await prisma.task.findFirst({
     where: {
       id: taskId,
-      OR: [
-        { project: { userId } },
-        { projectId: null },
-      ],
+      project: { userId },
     },
   });
   if (!task) notFound();
-  if (task.projectId) {
-    await assertProjectAccess(task.projectId, userId);
-  }
   return task;
 }
 

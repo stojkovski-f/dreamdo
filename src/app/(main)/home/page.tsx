@@ -102,9 +102,9 @@ function CompletedProjectsCardFallback() {
 
 export default function Home() {
   return (
-    <div className="px-8 pt-6 pb-16">
-      <div className="grid grid-cols-3 items-start gap-6">
-        <div className="flex flex-col gap-6">
+    <div className="px-4 pt-4 pb-16 md:px-8 md:pt-6">
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-3">
+        <div className="flex w-full min-w-0 flex-col gap-6">
           <Suspense fallback={<TodayCardFallback />}>
             <TodayCard />
           </Suspense>
@@ -118,7 +118,7 @@ export default function Home() {
             <DoneTodayCard />
           </Suspense>
         </div>
-        <div className="flex min-w-0 flex-col gap-4">
+        <div className="flex w-full min-w-0 flex-col gap-4">
           <Suspense fallback={<OverviewSummaryFallback />}>
             <OverviewSummary />
           </Suspense>
@@ -129,7 +129,7 @@ export default function Home() {
             <ProjectNextStepsCard />
           </Suspense>
         </div>
-        <div className="flex min-w-0 flex-col gap-4">
+        <div className="flex w-full min-w-0 flex-col gap-4">
           <Suspense fallback={<ProjectUpdatesChartFallback />}>
             <ProjectUpdatesChart />
           </Suspense>

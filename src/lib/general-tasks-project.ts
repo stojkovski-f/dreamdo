@@ -18,10 +18,5 @@ export async function ensureGeneralTasksProject(userId: string) {
     });
   }
 
-  await prisma.task.updateMany({
-    where: { projectId: null },
-    data: { projectId: project.id },
-  });
-
   return project;
 }

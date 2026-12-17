@@ -15,15 +15,16 @@ export function TodayTitle() {
   const { weekday, dateAndMonth, year } = partsFor(new Date());
 
   return (
-    <h1 className="">
-      <span className="text-xl text-zinc-600 dark:text-zinc-300">
-        {dateAndMonth} | 
-      </span> 
-      <span className="text-sm text-zinc-400 dark:text-zinc-500"> {year}</span>
-      <div className="text-4xl font-semibold tracking-tight text-foreground">
+    <h1 className="text-right md:text-left">
+      <span className="text-xs text-zinc-600 md:text-xl dark:text-zinc-300">
+        {dateAndMonth} |{" "}
+      </span>
+      <span className="text-[0.65rem] text-zinc-400 md:text-sm dark:text-zinc-500">
+        {year}
+      </span>
+      <div className="text-xl font-semibold tracking-tight text-foreground md:text-4xl">
         {weekday}
       </div>
-      
     </h1>
   );
 }

@@ -104,7 +104,7 @@ model Task {
   count     Int      @default(1)
   checked   Int      @default(0)
   projectId    String?
-  project      Project?  @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  project      Project?  @relation(fields: [projectId], references: [id], onDelete: Cascade)
   nextStepForProject Project? @relation("ProjectNextTask")
   scheduledAt  DateTime?
   repeating             String    @default("-------")
