@@ -1,4 +1,4 @@
-import { Resend } from "resend";
+import { Resend, type CreateEmailOptions } from "resend";
 
 const DEFAULT_FROM = "Dreamdo <noreply@dreamdo.today>";
 
@@ -42,18 +42,32 @@ export type SendEmailInput = {
  */
 export async function sendEmail(input: SendEmailInput) {
   const { to, subject, html, text, replyTo } = input;
-  if (!html && !text) {
+
+  const from = getEmailFromAddress();
+  let payload: CreateEmailOptions;
+
+  if (html !== undefined) {
+    payload = {
+      from,
+      to,
+      subject,
+      html,
+      ...(text !== undefined ? { text } : {}),
+      ...(replyTo !== undefined ? { replyTo } : {}),
+    };
+  } else if (text !== undefined) {
+    payload = {
+      from,
+      to,
+      subject,
+      text,
+      ...(replyTo !== undefined ? { replyTo } : {}),
+    };
+  } else {
     throw new Error("sendEmail requires html or text");
   }
 
-  const { data, error } = await getResendClient().emails.send({
-    from: getEmailFromAddress(),
-    to,
-    subject,
-    html,
-    text,
-    replyTo,
-  });
+  const { data, error } = await getResendClient().emails.send(payload);
 
   if (error) {
     throw new Error(error.message);
