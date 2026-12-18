@@ -197,7 +197,7 @@ export default function ManifestoPage() {
                 Dreamdo.
               </p>
               <p className="mt-1 text-xs font-medium tracking-wide text-zinc-500 dark:text-zinc-400 md:mt-1.5">
-                for the projects that matter
+                For your projects.
               </p>
             </div>
             {/* eslint-disable-next-line @next/next/no-img-element */}

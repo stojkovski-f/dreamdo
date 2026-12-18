@@ -9,11 +9,11 @@ import { useCallback, useEffect, useState } from "react";
 const features = [
   {
     title: "Projects with momentum",
-    body: "Define next steps, timelines, and updates — one dream project at a time, just for you.",
+    body: "Define next steps, timelines, and updates — designed to keep you going beyond the initial spark.",
   },
   {
     title: "Tasks that fit your life",
-    body: "Today, upcoming, repeating schedules, and calendar — plan without a team board.",
+    body: "Today, upcoming, repeating schedules, and calendar — life changes, dreamdo helps you adapt.",
   },
   {
     title: "Feelings & milestones",
@@ -21,7 +21,7 @@ const features = [
   },
   {
     title: "Objectives & vision",
-    body: "Identity, feelings, and long-term direction — stay aligned with why it matters.",
+    body: "We are what we repeatedly do - stay on track with your long-term vision and aligned with why it matters to you.",
   },
 ] as const;
 
@@ -92,7 +92,7 @@ export function LandingPage() {
             className="h-9 w-auto dark:brightness-0 dark:invert"
           />
           <span className="text-xs font-medium tracking-wide text-zinc-500 dark:text-zinc-400">
-            for the projects that matter
+            For your projects.
           </span>
         </Link>
         <nav className="flex items-center gap-5 text-sm font-medium">
