@@ -7,6 +7,8 @@ import { useSearchParams } from "next/navigation";
 export default function LoginPage() {
   const searchParams = useSearchParams();
   const error = searchParams.get("error");
+  const resetSuccess = searchParams.get("reset") === "success";
+
   const errorMessage =
     error === "invalid"
       ? "Email or password is incorrect."
@@ -34,9 +36,17 @@ export default function LoginPage() {
           />
         </div>
         <div>
-          <label htmlFor="password" className="block text-sm font-medium text-zinc-700 dark:text-zinc-300">
-            Password
-          </label>
+          <div className="flex items-center justify-between gap-2">
+            <label htmlFor="password" className="block text-sm font-medium text-zinc-700 dark:text-zinc-300">
+              Password
+            </label>
+            <Link
+              href="/forgot-password"
+              className="text-xs font-medium text-zinc-500 hover:text-foreground hover:underline"
+            >
+              Forgot password?
+            </Link>
+          </div>
           <input
             id="password"
             name="password"
@@ -46,6 +56,11 @@ export default function LoginPage() {
             className="mt-1 w-full rounded-md border border-black/15 bg-white px-3 py-2 text-sm dark:border-white/15 dark:bg-zinc-950"
           />
         </div>
+        {resetSuccess ? (
+          <p className="text-sm text-green-700 dark:text-green-400" role="status">
+            Password updated. You can log in now.
+          </p>
+        ) : null}
         {errorMessage ? (
           <p className="text-sm text-red-600 dark:text-red-400" role="alert">
             {errorMessage}

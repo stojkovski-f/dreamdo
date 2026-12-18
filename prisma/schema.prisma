@@ -43,10 +43,12 @@ model User {
   kind         UserKind  @default(member)
   name         String
   email        String    @unique
-  passwordHash String
-  expiresAt    DateTime?
-  createdAt    DateTime  @default(now())
-  updatedAt    DateTime  @updatedAt
+  passwordHash             String
+  passwordResetTokenHash   String?
+  passwordResetExpiresAt   DateTime?
+  expiresAt                DateTime?
+  createdAt                DateTime  @default(now())
+  updatedAt                DateTime  @updatedAt
 
   projects           Project[]
   userFeelings       UserFeeling[]
