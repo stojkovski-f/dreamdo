@@ -8,6 +8,7 @@ import { DefineNextStepsCard } from "@/components/DefineNextStepsCard";
 import { DoneTodayCard } from "@/components/DoneTodayCard";
 import { TasksDoneTodayCard } from "@/components/TasksDoneTodayCard";
 import { TodayCard } from "@/components/TodayCard";
+import { MissedAppointmentsCard } from "@/components/MissedAppointmentsCard";
 import { UpcomingCard } from "@/components/UpcomingCard";
 import { Suspense } from "react";
 
@@ -27,6 +28,10 @@ function UpcomingCardFallback() {
       <p className="mt-3 text-sm text-zinc-400">Loading…</p>
     </section>
   );
+}
+
+function MissedAppointmentsCardFallback() {
+  return null;
 }
 
 function DefineNextStepsCardFallback() {
@@ -126,6 +131,9 @@ export default function Home() {
           </Suspense>
           <Suspense fallback={<UpcomingCardFallback />}>
             <UpcomingCard />
+          </Suspense>
+          <Suspense fallback={<MissedAppointmentsCardFallback />}>
+            <MissedAppointmentsCard />
           </Suspense>
           <Suspense fallback={<DefineNextStepsCardFallback />}>
             <DefineNextStepsCard />

@@ -52,3 +52,36 @@ body {
     opacity: 0.95;
   }
 }
+
+@keyframes calendar-list-entry-flash {
+  0% {
+    background-color: transparent;
+  }
+  15% {
+    background-color: rgb(250 204 21 / 0.55);
+  }
+  100% {
+    background-color: transparent;
+  }
+}
+
+.calendar-list-entry-flash {
+  animation: calendar-list-entry-flash 1s ease-out forwards;
+  border-radius: 0.375rem;
+  margin-inline: -0.35rem;
+  padding-inline: 0.35rem;
+}
+
+@media (prefers-color-scheme: dark) {
+  @keyframes calendar-list-entry-flash {
+    0% {
+      background-color: transparent;
+    }
+    15% {
+      background-color: rgb(234 179 8 / 0.4);
+    }
+    100% {
+      background-color: transparent;
+    }
+  }
+}

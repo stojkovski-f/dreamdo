@@ -13,7 +13,7 @@ const visionItems = [
 
 const planningItems = [
   { href: "/week", label: "week" },
-  { href: "/month", label: "month" },
+  { href: "/calendar", label: "calendar" },
   { href: "/repeating", label: "repeating" },
 ] as const;
 
@@ -192,12 +192,6 @@ export function Sidebar({ topPrioLabel }: { topPrioLabel: React.ReactNode }) {
           onToggle={() => setProgressOpen((open) => !open)}
           items={progressItems}
           pathname={pathname}
-          onNavigate={closeNav}
-        />
-        <NavLink
-          href="/calendar"
-          label="calendar"
-          active={pathname === "/calendar"}
           onNavigate={closeNav}
         />
       </nav>

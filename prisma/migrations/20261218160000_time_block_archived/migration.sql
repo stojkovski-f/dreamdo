@@ -1,0 +1,1 @@
+-- SQLite stores enum values as TEXT; new status needs no schema change.

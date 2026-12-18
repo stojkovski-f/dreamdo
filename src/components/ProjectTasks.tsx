@@ -510,12 +510,15 @@ export function TaskRows({
   nextTaskId = null,
   focusTaskId = null,
   onFocusTaskEditDone,
+  embedInList = false,
 }: {
   tasks: ProjectTaskItem[];
   editableNames?: boolean;
   nextTaskId?: string | null;
   focusTaskId?: string | null;
   onFocusTaskEditDone?: () => void;
+  /** Render only `<li>` rows (no wrapping `<ul>`). */
+  embedInList?: boolean;
 }) {
   const router = useRouter();
   const [, startTransition] = useTransition();
@@ -544,9 +547,7 @@ export function TaskRows({
     });
   }
 
-  return (
-      <ul className="mt-2">
-        {visible.map((task) => (
+  const rows = visible.map((task) => (
           <li
             key={task.id}
             className="flex items-center gap-3 border-b border-black/10 py-2 dark:border-white/10"
@@ -720,9 +721,11 @@ export function TaskRows({
               }}
             />
           </li>
-        ))}
-      </ul>
-  );
+        ));
+
+  if (embedInList) return <>{rows}</>;
+
+  return <ul className="mt-2">{rows}</ul>;
 }
 
 export function TaskSection({

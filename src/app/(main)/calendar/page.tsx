@@ -7,9 +7,11 @@ import { Suspense } from "react";
 async function CalendarContent() {
   await connection();
   const user = await requireUser();
-  const { tasks, deadlines } = await loadCalendarPageData(user.id);
+  const { tasks, deadlines, timeBlocks } = await loadCalendarPageData(user.id);
 
-  return <CalendarView tasks={tasks} deadlines={deadlines} />;
+  return (
+    <CalendarView tasks={tasks} deadlines={deadlines} timeBlocks={timeBlocks} />
+  );
 }
 
 export default function CalendarPage() {
@@ -19,7 +21,7 @@ export default function CalendarPage() {
       <Suspense
         fallback={<p className="mt-4 text-sm text-zinc-400">Loading…</p>}
       >
-        <div className="mt-6 max-w-3xl">
+        <div className="mt-6 min-w-0 w-full">
           <CalendarContent />
         </div>
       </Suspense>

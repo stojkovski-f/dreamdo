@@ -1,5 +1,10 @@
-import { ProjectStatus } from "@/generated/prisma/enums";
+import { ProjectStatus, TimeBlockStatus } from "@/generated/prisma/enums";
 import { dateKeyFromDate, startOfDayLocal } from "@/lib/calendar-dates";
+import {
+  timeBlockFromPrisma,
+  type TimeBlockColorId,
+  type TimeBlockStatus as TimeBlockStatusId,
+} from "@/lib/time-block";
 import { prisma } from "@/lib/prisma";
 
 export type CalendarTaskItem = {
@@ -19,8 +24,19 @@ export type CalendarDeadlineItem = {
   dateKey: string;
 };
 
+export type CalendarTimeBlockItem = {
+  id: string;
+  dateKey: string;
+  startMin: number;
+  endMin: number;
+  description: string;
+  isEvent: boolean;
+  status: TimeBlockStatusId;
+  color: TimeBlockColorId;
+};
+
 export async function loadCalendarPageData(userId: string) {
-  const [tasks, projects] = await Promise.all([
+  const [tasks, projects, timeBlockRows] = await Promise.all([
     prisma.task.findMany({
       where: {
         userId,
@@ -48,6 +64,13 @@ export async function loadCalendarPageData(userId: string) {
       select: { id: true, name: true, targetDate: true },
       orderBy: { targetDate: "asc" },
     }),
+    prisma.timeBlock.findMany({
+      where: {
+        userId,
+        status: { not: TimeBlockStatus.archived },
+      },
+      orderBy: [{ date: "asc" }, { startMinute: "asc" }],
+    }),
   ]);
 
   const calendarTasks: CalendarTaskItem[] = tasks.map((task) => ({
@@ -67,5 +90,19 @@ export async function loadCalendarPageData(userId: string) {
     dateKey: dateKeyFromDate(startOfDayLocal(project.targetDate!)),
   }));
 
-  return { tasks: calendarTasks, deadlines: calendarDeadlines };
+  const timeBlocks: CalendarTimeBlockItem[] = timeBlockRows.map((row) => {
+    const block = timeBlockFromPrisma(row);
+    return {
+      id: block.id,
+      dateKey: block.dateKey,
+      startMin: block.startMin,
+      endMin: block.endMin,
+      description: block.description,
+      isEvent: block.isEvent,
+      status: block.status,
+      color: block.color,
+    };
+  });
+
+  return { tasks: calendarTasks, deadlines: calendarDeadlines, timeBlocks };
 }

@@ -31,6 +31,13 @@ enum UserKind {
   demo
 }
 
+enum TimeBlockStatus {
+  scheduled
+  attended
+  missed
+  archived
+}
+
 model User {
   id           String    @id @default(cuid())
   kind         UserKind  @default(member)
@@ -47,6 +54,7 @@ model User {
   dreams             Dream[]
   ideas              Idea[]
   tasks              Task[]
+  timeBlocks         TimeBlock[]
 
   @@index([kind, expiresAt])
 }
@@ -225,4 +233,26 @@ model Idea {
 
   @@index([userId])
   @@map("idea")
+}
+
+/// Calendar block on the week planner (6am–midnight grid).
+model TimeBlock {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  date        DateTime
+  startMinute Int
+  endMinute   Int
+  description String   @default("")
+  isEvent     Boolean  @default(false)
+  location    String?
+  eventLink   String?
+  color       String           @default("violet")
+  status      TimeBlockStatus  @default(scheduled)
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([userId])
+  @@index([userId, date])
+  @@map("time_block")
 }
