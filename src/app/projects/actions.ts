@@ -18,6 +18,7 @@ import { isObjectiveReached } from "@/lib/objective-reached";
 import { syncRepeatingTaskViewState } from "@/lib/sync-repeating-task-view";
 import {
   assertFeelingAccess,
+  resolveMilestoneFeelingFromForm,
   assertIdentityStatementAccess,
   assertMilestoneAccess,
   assertObjectiveAccess,
@@ -92,6 +93,28 @@ async function recordProjectUpdate(projectId: string, comment: string) {
   });
 }
 
+async function recordTaskDoneProjectUpdate(projectId: string, taskName: string) {
+  const comment = `done: ${taskName.trim()}`;
+  if (!comment || comment === "done:") return;
+
+  const now = new Date();
+  const start = startOfDay(now);
+  const end = new Date(start);
+  end.setDate(end.getDate() + 1);
+
+  const existingToday = await prisma.projectUpdate.findFirst({
+    where: {
+      projectId,
+      comment,
+      date: { gte: start, lt: end },
+    },
+    select: { id: true },
+  });
+  if (existingToday) return;
+
+  await recordProjectUpdate(projectId, comment);
+}
+
 export async function updateProject(id: string, formData: FormData) {
   const user = await requireUserForAction();
   const data = readProject(formData);
@@ -130,17 +153,28 @@ export async function createProjectUpdate(projectId: string, formData: FormData)
   revalidateProject(projectId);
 }
 
+export async function deleteProjectUpdate(updateId: string) {
+  const user = await requireUserForAction();
+  const update = await prisma.projectUpdate.findFirst({
+    where: { id: updateId, project: { userId: user.id } },
+    select: { id: true, projectId: true },
+  });
+  if (!update) notFound();
+
+  await prisma.projectUpdate.delete({ where: { id: update.id } });
+  revalidateProject(update.projectId);
+}
+
 async function readMilestoneForm(formData: FormData, userId: string) {
   const title = String(formData.get("title") ?? "").trim();
   if (!title) return null;
 
   const description = String(formData.get("description") ?? "").trim();
   const isAchievement = formData.get("isAchievement") === "on";
-  const feelingIdRaw = String(formData.get("feelingId") ?? "").trim();
-  let feelingId: string | null = null;
-  if (feelingIdRaw) {
-    feelingId = await assertFeelingAccess(feelingIdRaw);
-  }
+  const feelingFields = await resolveMilestoneFeelingFromForm(
+    String(formData.get("feelingId") ?? ""),
+    userId,
+  );
 
   const identityStatementIdRaw = String(
     formData.get("identityStatementId") ?? "",
@@ -155,7 +189,8 @@ async function readMilestoneForm(formData: FormData, userId: string) {
     title,
     description: description || null,
     isAchievement,
-    feelingId,
+    feelingId: feelingFields.feelingId,
+    userFeelingId: feelingFields.userFeelingId,
     identityStatementId,
   };
 }
@@ -174,6 +209,8 @@ export async function createMilestone(projectId: string, formData: FormData) {
     },
   });
 
+  await recordProjectUpdate(projectId, data.title);
+
   revalidateProject(projectId);
   revalidatePath("/milestones");
 }
@@ -189,6 +226,16 @@ export async function updateMilestone(id: string, formData: FormData) {
     where: { id },
     data,
   });
+
+  revalidateProject(milestone.projectId);
+  revalidatePath("/milestones");
+}
+
+export async function deleteMilestone(id: string) {
+  const user = await requireUserForAction();
+  const milestone = await assertMilestoneAccess(id, user.id);
+
+  await prisma.milestone.delete({ where: { id } });
 
   revalidateProject(milestone.projectId);
   revalidatePath("/milestones");
@@ -330,6 +377,7 @@ export async function setTaskChecked(id: string, checked: number) {
 
     if (justCompleted && task.projectId) {
       await clearProjectNextStepForTask(task.projectId, task.id);
+      await recordTaskDoneProjectUpdate(task.projectId, task.name);
     }
 
     await refreshTask(task.projectId);
@@ -343,6 +391,7 @@ export async function setTaskChecked(id: string, checked: number) {
 
   if (justCompleted && task.projectId) {
     await clearProjectNextStepForTask(task.projectId, task.id);
+    await recordTaskDoneProjectUpdate(task.projectId, task.name);
   }
 
   await refreshTask(task.projectId);
@@ -571,11 +620,14 @@ async function maybeCreateMilestoneFromObjective(id: string) {
     },
   });
 
+  await recordProjectUpdate(objective.projectId, objective.title);
+
   await prisma.objective.update({
     where: { id: objective.id },
     data: { milestoneCreated: true },
   });
 
+  revalidateProject(objective.projectId);
   revalidatePath("/milestones");
 }
 

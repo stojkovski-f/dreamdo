@@ -9,14 +9,18 @@ export function ProjectNextStep({
   projectId,
   nextTaskId,
   task,
+  initialFocusTaskId = null,
 }: {
   projectId: string;
   nextTaskId: string | null;
   task: ProjectTaskItem | null;
+  initialFocusTaskId?: string | null;
 }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
-  const [focusTaskId, setFocusTaskId] = useState<string | null>(null);
+  const [focusTaskId, setFocusTaskId] = useState<string | null>(
+    initialFocusTaskId,
+  );
   const hasNextStep = Boolean(nextTaskId && task);
 
   return (

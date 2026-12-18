@@ -1,6 +1,7 @@
 import { syncRepeatingTasksViewState } from "@/lib/sync-repeating-task-view";
 import {
   EMPTY_REPEAT_PATTERN,
+  isRepeatingDoneToday,
   isRepeatingDueToday,
   isRepeatingPattern,
   migrateLegacyRepeatPattern,
@@ -65,4 +66,39 @@ export async function findTasksForToday(userId: string, now = new Date()) {
     where: { id: { in: ids }, userId },
     orderBy: [{ done: "asc" }, { createdAt: "asc" }],
   });
+}
+
+type TodayTask = Awaited<ReturnType<typeof findTasksForToday>>[number];
+
+export function isTaskDoneForToday(
+  task: Pick<
+    TodayTask,
+    | "done"
+    | "repeating"
+    | "repeatingMonthly"
+    | "repeatingMonthWeeks"
+  >,
+  now = new Date(),
+) {
+  const pattern = migrateLegacyRepeatPattern(task.repeating);
+  if (
+    isRepeatingPattern(pattern) &&
+    isRepeatingDueToday(pattern, now, {
+      repeatingMonthly: task.repeatingMonthly,
+      repeatingMonthWeeks: task.repeatingMonthWeeks,
+    })
+  ) {
+    return isRepeatingDoneToday(pattern, now);
+  }
+  return task.done;
+}
+
+export async function findTasksDoneToday(userId: string, now = new Date()) {
+  const tasks = await findTasksForToday(userId, now);
+  return tasks.filter((task) => isTaskDoneForToday(task, now));
+}
+
+export async function findTasksTodoToday(userId: string, now = new Date()) {
+  const tasks = await findTasksForToday(userId, now);
+  return tasks.filter((task) => !isTaskDoneForToday(task, now));
 }

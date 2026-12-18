@@ -17,6 +17,30 @@ export async function assertFeelingAccess(feelingId: string) {
   return feeling?.id ?? null;
 }
 
+/** Parses milestone feeling `<select>` value (`g:` catalog, `u:` custom). */
+export async function resolveMilestoneFeelingFromForm(
+  raw: string,
+  userId: string,
+): Promise<{ feelingId: string | null; userFeelingId: string | null }> {
+  const trimmed = raw.trim();
+  if (!trimmed) {
+    return { feelingId: null, userFeelingId: null };
+  }
+
+  if (trimmed.startsWith("u:")) {
+    const id = trimmed.slice(2);
+    await assertUserFeelingAccess(id, userId);
+    return { feelingId: null, userFeelingId: id };
+  }
+
+  const catalogId = trimmed.startsWith("g:") ? trimmed.slice(2) : trimmed;
+  const feelingId = await assertFeelingAccess(catalogId);
+  if (!feelingId) {
+    throw new Error("Invalid feeling.");
+  }
+  return { feelingId, userFeelingId: null };
+}
+
 export async function assertTaskAccess(taskId: string, userId: string) {
   const task = await prisma.task.findFirst({
     where: {
@@ -47,6 +71,18 @@ export async function assertIdentityStatementAccess(
   });
   if (!statement) notFound();
   return statement;
+}
+
+export async function assertUserFeelingAccess(
+  userFeelingId: string,
+  userId: string,
+) {
+  const feeling = await prisma.userFeeling.findFirst({
+    where: { id: userFeelingId, userId },
+    select: { id: true },
+  });
+  if (!feeling) notFound();
+  return feeling;
 }
 
 export async function assertDreamAccess(dreamId: string, userId: string) {

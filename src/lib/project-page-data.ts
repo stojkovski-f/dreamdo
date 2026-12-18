@@ -4,6 +4,10 @@ import type { ProjectUpdateItem } from "@/components/ProjectUpdates";
 import type { ObjectiveType } from "@/generated/prisma/enums";
 import { reconcileProjectNextStep } from "@/lib/project-next-step";
 import { syncRepeatingTasksViewState } from "@/lib/sync-repeating-task-view";
+import {
+  milestoneFeelingFormValue,
+  resolveMilestoneFeelingDisplay,
+} from "@/lib/feeling-options";
 import { prisma } from "@/lib/prisma";
 
 export function formatUpdateDate(date: Date) {
@@ -32,7 +36,10 @@ export async function loadProjectPageData(id: string, userId: string) {
       updates: { orderBy: { date: "desc" } },
       milestones: {
         orderBy: { createdAt: "desc" },
-        include: { feeling: { select: { name: true, emoji: true } } },
+        include: {
+          feeling: { select: { name: true, emoji: true } },
+          userFeeling: { select: { name: true, emoji: true } },
+        },
       },
       tasks: { orderBy: [{ done: "asc" }, { createdAt: "desc" }] },
       objectives: { orderBy: { createdAt: "desc" } },
@@ -47,7 +54,10 @@ export async function loadProjectPageData(id: string, userId: string) {
         updates: { orderBy: { date: "desc" } },
         milestones: {
         orderBy: { createdAt: "desc" },
-        include: { feeling: { select: { name: true, emoji: true } } },
+        include: {
+          feeling: { select: { name: true, emoji: true } },
+          userFeeling: { select: { name: true, emoji: true } },
+        },
       },
         tasks: { orderBy: [{ done: "asc" }, { createdAt: "desc" }] },
         objectives: { orderBy: { createdAt: "desc" } },
@@ -117,6 +127,8 @@ export type ProjectMilestoneItem = {
   isAchievement: boolean;
   createdAt: string;
   feeling: { name: string; emoji: string } | null;
+  feelingValue: string;
+  identityStatementId: string | null;
 };
 
 export function mapProjectMilestones(
@@ -126,7 +138,11 @@ export function mapProjectMilestones(
     description: string | null;
     isAchievement: boolean;
     createdAt: Date;
+    feelingId: string | null;
+    userFeelingId: string | null;
+    identityStatementId: string | null;
     feeling: { name: string; emoji: string } | null;
+    userFeeling: { name: string; emoji: string } | null;
   }[],
 ): ProjectMilestoneItem[] {
   return milestones.map((milestone) => ({
@@ -135,7 +151,9 @@ export function mapProjectMilestones(
     description: milestone.description,
     isAchievement: milestone.isAchievement,
     createdAt: formatMilestoneDate(milestone.createdAt),
-    feeling: milestone.feeling,
+    feeling: resolveMilestoneFeelingDisplay(milestone),
+    feelingValue: milestoneFeelingFormValue(milestone),
+    identityStatementId: milestone.identityStatementId,
   }));
 }
 

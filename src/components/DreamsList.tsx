@@ -1,6 +1,6 @@
 import { DreamsListTable, type DreamListRow } from "@/components/DreamsListTable";
 import { ensureGeneralTasksProject } from "@/lib/general-tasks-project";
-import { loadFeelingOptions } from "@/lib/feeling-options";
+import { loadMilestoneFeelingOptions } from "@/lib/feeling-options";
 import { loadIdentityStatementOptions } from "@/lib/identity-options";
 import { requireUser } from "@/lib/auth/require-user";
 import { prisma } from "@/lib/prisma";
@@ -19,7 +19,7 @@ export async function DreamsList() {
       select: { id: true, name: true },
       orderBy: { name: "asc" },
     }),
-    loadFeelingOptions(),
+    loadMilestoneFeelingOptions(user.id),
     loadIdentityStatementOptions(user.id),
   ]);
 

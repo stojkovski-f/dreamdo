@@ -102,12 +102,21 @@ export function IdentityStatementsListTable({
             key={statement.id}
             className="flex items-start gap-2 border-b border-black/10 py-3 dark:border-white/10"
           >
-            <div className="min-w-0 flex-1">
+            <div className="flex min-w-0 flex-1 items-start gap-2">
               <IdentityStatementText
                 iam={statement.iam}
                 because={statement.because}
                 when={statement.when}
               />
+              {statement.milestoneUseCount > 0 ? (
+                <span
+                  className="inline-flex size-7 shrink-0 items-center justify-center rounded-full bg-foreground text-xs font-semibold tabular-nums text-background"
+                  title={`Used in ${statement.milestoneUseCount} milestone${statement.milestoneUseCount === 1 ? "" : "s"}`}
+                  aria-label={`Used in ${statement.milestoneUseCount} milestone${statement.milestoneUseCount === 1 ? "" : "s"}`}
+                >
+                  {statement.milestoneUseCount}
+                </span>
+              ) : null}
             </div>
             <IdentityStatementMenu
               onEdit={() => setEditing(statement)}

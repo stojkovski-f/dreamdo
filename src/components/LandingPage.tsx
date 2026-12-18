@@ -1,5 +1,6 @@
 "use client";
 
+import { manifestoLeadClassName } from "@/app/manifesto/manifesto-typography";
 import { LandingBasicsSection } from "@/components/LandingBasicsSection";
 import { LandingShowcaseSliderSlot } from "@/components/LandingShowcaseSliderSlot";
 import type { BasicsArticleMeta } from "@/lib/basics/articles";
@@ -125,9 +126,17 @@ export function LandingPage({
           <h1 className="font-landing mt-4 text-4xl font-semibold tracking-tight text-foreground md:text-6xl md:leading-[1.1]">
             Personal productivity unlocked.
           </h1>
-          <p className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-zinc-600 dark:text-zinc-300">
-            Big dreams are nothing more than a series of small steps... in the right direction. Dreamdo helps you stay organized and motivated.
-            Get the clarity you need to not only move forward, but feel aligned and good about your progress.
+          <p className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-zinc-600 dark:text-zinc-300 md:max-w-3xl">
+            Big dreams are nothing more than a series of small steps...
+            <span className="md:whitespace-nowrap">
+              {" "}in the{" "}
+              <span className={manifestoLeadClassName}>right direction</span>.
+            </span>
+            <span className="md:block">
+              {" "}Dreamdo helps you stay organized and motivated. Get the
+              clarity you need to not only move forward, but feel aligned and
+              good about your progress.
+            </span>
           </p>
           <div className="mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row">
             <button

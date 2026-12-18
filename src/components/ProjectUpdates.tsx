@@ -1,7 +1,31 @@
 "use client";
 
-import { createProjectUpdate } from "@/app/projects/actions";
-import { useState } from "react";
+import {
+  createProjectUpdate,
+  deleteProjectUpdate,
+} from "@/app/projects/actions";
+import { useRouter } from "next/navigation";
+import { useState, useTransition } from "react";
+
+function TrashIcon() {
+  return (
+    <svg
+      aria-hidden
+      viewBox="0 0 20 20"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      className="size-4"
+    >
+      <path
+        d="M4.5 6.5h11M8 6.5V5a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v1.5M7 6.5v9a1 1 0 0 0 1 1h4a1 1 0 0 0 1-1v-9"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path d="M8.25 9v5M10 9v5M11.75 9v5" strokeLinecap="round" />
+    </svg>
+  );
+}
 
 export type ProjectUpdateItem = {
   id: string;
@@ -21,6 +45,8 @@ export function ProjectUpdates({
   updates: ProjectUpdateItem[];
   variant?: "standalone" | "panel";
 }) {
+  const router = useRouter();
+  const [pending, startTransition] = useTransition();
   const [open, setOpen] = useState(false);
 
   const shellClass =
@@ -62,10 +88,26 @@ export function ProjectUpdates({
         {updates.map((update) => (
           <li
             key={update.id}
-            className="border-b border-black/10 py-4 dark:border-white/10"
+            className="flex gap-2 border-b border-black/10 py-4 dark:border-white/10"
           >
-            <p className="text-xs text-zinc-500">{update.date}</p>
-            <p className="mt-1 whitespace-pre-wrap text-sm">{update.comment}</p>
+            <div className="min-w-0 flex-1">
+              <p className="text-xs text-zinc-500">{update.date}</p>
+              <p className="mt-1 whitespace-pre-wrap text-sm">{update.comment}</p>
+            </div>
+            <button
+              type="button"
+              disabled={pending}
+              aria-label="Delete update"
+              onClick={() => {
+                startTransition(async () => {
+                  await deleteProjectUpdate(update.id);
+                  router.refresh();
+                });
+              }}
+              className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-md text-zinc-400 hover:bg-black/5 hover:text-red-600 disabled:opacity-50 dark:hover:bg-white/10 dark:hover:text-red-500"
+            >
+              <TrashIcon />
+            </button>
           </li>
         ))}
       </ul>

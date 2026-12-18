@@ -1,0 +1,1 @@
+UPDATE "Feeling" SET "emoji" = '🔒', "updatedAt" = CURRENT_TIMESTAMP WHERE "name" = 'safe';

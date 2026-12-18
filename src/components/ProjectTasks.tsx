@@ -763,10 +763,12 @@ export function ProjectTasks({
   projectId,
   tasks,
   nextTaskId = null,
+  focusTaskId = null,
 }: {
   projectId: string;
   tasks: ProjectTaskItem[];
   nextTaskId?: string | null;
+  focusTaskId?: string | null;
 }) {
   const router = useRouter();
   const [, startTransition] = useTransition();
@@ -795,7 +797,12 @@ export function ProjectTasks({
           + new task
         </button>
       </div>
-      <TaskRows tasks={tasks} editableNames nextTaskId={nextTaskId} />
+      <TaskRows
+        tasks={tasks}
+        editableNames
+        nextTaskId={nextTaskId}
+        focusTaskId={focusTaskId}
+      />
     </section>
   );
 }

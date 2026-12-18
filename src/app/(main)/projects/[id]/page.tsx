@@ -9,7 +9,10 @@ import { ProjectUpdates } from "@/components/ProjectUpdates";
 import { ProjectMilestonesColumn } from "@/components/ProjectMilestonesColumn";
 import { ProjectUpdatesPanel } from "@/components/ProjectUpdatesPanel";
 import { requireUser } from "@/lib/auth/require-user";
-import { loadFeelingOptions } from "@/lib/feeling-options";
+import {
+  loadFeelingOptions,
+  loadMilestoneFeelingOptions,
+} from "@/lib/feeling-options";
 import { loadIdentityStatementOptions } from "@/lib/identity-options";
 import {
   formatMilestoneDate,
@@ -27,17 +30,24 @@ import { Suspense } from "react";
 
 async function ProjectDetail({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string }>;
+  searchParams: Promise<{ task?: string }>;
 }) {
-  const { id } = await params;
+  const [{ id }, { task: focusTaskId }] = await Promise.all([
+    params,
+    searchParams,
+  ]);
   await connection();
   const user = await requireUser();
-  const [project, feelings, identityStatements] = await Promise.all([
-    loadProjectPageData(id, user.id),
-    loadFeelingOptions(),
-    loadIdentityStatementOptions(user.id),
-  ]);
+  const [project, catalogFeelings, milestoneFeelings, identityStatements] =
+    await Promise.all([
+      loadProjectPageData(id, user.id),
+      loadFeelingOptions(),
+      loadMilestoneFeelingOptions(user.id),
+      loadIdentityStatementOptions(user.id),
+    ]);
   if (!project) notFound();
 
   const nowIso = new Date().toISOString();
@@ -79,16 +89,22 @@ async function ProjectDetail({
           projectId={project.id}
           nextTaskId={nextTaskId}
           task={nextTask}
+          initialFocusTaskId={
+            nextTask && focusTaskId === nextTask.id ? focusTaskId : null
+          }
         />
         <ProjectObjectives
           projectId={project.id}
           objectives={mapProjectObjectives(project.objectives)}
-          feelings={feelings}
+          feelings={catalogFeelings}
         />
         <ProjectTasks
           projectId={project.id}
           tasks={otherTasks}
           nextTaskId={nextTaskId}
+          focusTaskId={
+            nextTask && focusTaskId === nextTask.id ? null : (focusTaskId ?? null)
+          }
         />
       </div>
       <div className="flex min-w-0 flex-1 items-stretch gap-6">
@@ -96,7 +112,7 @@ async function ProjectDetail({
           projectId={project.id}
           projectStartedLabel={formatMilestoneDate(projectStartedAt)}
           milestones={mapProjectMilestones(project.milestones)}
-          feelings={feelings}
+          feelings={milestoneFeelings}
           identityStatements={identityStatements}
         />
         <ProjectUpdatesPanel>
@@ -113,12 +129,14 @@ async function ProjectDetail({
 
 export default function ProjectPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string }>;
+  searchParams: Promise<{ task?: string }>;
 }) {
   return (
     <Suspense>
-      <ProjectDetail params={params} />
+      <ProjectDetail params={params} searchParams={searchParams} />
     </Suspense>
   );
 }

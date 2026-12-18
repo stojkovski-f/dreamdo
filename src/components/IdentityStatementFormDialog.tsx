@@ -15,6 +15,7 @@ export type IdentityStatementRow = {
   iam: string;
   because: string | null;
   when: string | null;
+  milestoneUseCount: number;
 };
 
 export function IdentityStatementFormDialog({

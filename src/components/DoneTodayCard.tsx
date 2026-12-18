@@ -29,7 +29,9 @@ export async function DoneTodayCard() {
 
   return (
     <section className="rounded-lg border border-black/10 bg-white p-4 dark:border-white/10 dark:bg-zinc-900">
-      <h2 className="text-base font-semibold tracking-tight">Done today</h2>
+      <h2 className="text-base font-semibold tracking-tight">
+        Projects Updated Today
+      </h2>
       {updates.length === 0 ? (
         <p className="mt-3 text-sm text-zinc-500">No project updates today.</p>
       ) : (

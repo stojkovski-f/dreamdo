@@ -5,7 +5,7 @@ import {
   AddMilestoneDialog,
   type MilestoneProjectOption,
 } from "@/components/AddMilestoneDialog";
-import type { FeelingOption } from "@/lib/feeling-options";
+import type { MilestoneFeelingOption } from "@/lib/feeling-options";
 import type { IdentityStatementOption } from "@/lib/identity-options";
 import { dreamToMilestoneDefaults } from "@/lib/dream-milestone-defaults";
 import { useRouter } from "next/navigation";
@@ -166,7 +166,7 @@ export function DreamsListTable({
 }: {
   dreams: DreamListRow[];
   projects: MilestoneProjectOption[];
-  feelings: FeelingOption[];
+  feelings: MilestoneFeelingOption[];
   identityStatements: IdentityStatementOption[];
 }) {
   const router = useRouter();

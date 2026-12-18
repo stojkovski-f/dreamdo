@@ -45,14 +45,11 @@ const manifestoScript = Nothing_You_Could_Do({
   display: "swap",
 });
 
+/** Shared styles for {@link ManifestoLead} (inline-safe). */
+export const manifestoLeadClassName = `${manifestoScript.className} text-[1.05rem] leading-[1.3] text-[color:var(--manifesto-pen-ink)] md:text-[1.45rem] md:leading-[1.28]`;
+
 export function ManifestoLead({ children }: { children: ReactNode }) {
-  return (
-    <p
-      className={`${manifestoScript.className} text-[1.05rem] leading-[1.3] text-[color:var(--manifesto-pen-ink)] md:text-[1.45rem] md:leading-[1.28]`}
-    >
-      {children}
-    </p>
-  );
+  return <p className={manifestoLeadClassName}>{children}</p>;
 }
 
 export function ManifestoP({ children }: { children: ReactNode }) {

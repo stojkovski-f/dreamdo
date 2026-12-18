@@ -1,7 +1,8 @@
 "use client";
 
 import { createMilestone } from "@/app/projects/actions";
-import type { FeelingOption } from "@/lib/feeling-options";
+import { MilestoneFeelingSelectOptions } from "@/components/MilestoneFeelingSelectOptions";
+import type { MilestoneFeelingOption } from "@/lib/feeling-options";
 import type { IdentityStatementOption } from "@/lib/identity-options";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useTransition } from "react";
@@ -26,7 +27,7 @@ export function AddMilestoneDialog({
   identityStatements = [],
   onAfterCreate,
 }: {
-  feelings: FeelingOption[];
+  feelings: MilestoneFeelingOption[];
   identityStatements?: IdentityStatementOption[];
   open: boolean;
   onClose: () => void;
@@ -121,11 +122,7 @@ export function AddMilestoneDialog({
           How it made you feel?
           <select name="feelingId" defaultValue="" className={fieldClass}>
             <option value="">—</option>
-            {feelings.map((feeling) => (
-              <option key={feeling.id} value={feeling.id}>
-                {feeling.emoji} {feeling.name}
-              </option>
-            ))}
+            <MilestoneFeelingSelectOptions feelings={feelings} />
           </select>
         </label>
         <label className="text-sm">

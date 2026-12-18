@@ -92,6 +92,8 @@ model Milestone {
   project             Project            @relation(fields: [projectId], references: [id], onDelete: Cascade)
   feelingId           String?
   feeling             Feeling?           @relation(fields: [feelingId], references: [id], onDelete: SetNull)
+  userFeelingId       String?
+  userFeeling         UserFeeling?       @relation(fields: [userFeelingId], references: [id], onDelete: SetNull)
   identityStatementId String?
   identityStatement   IdentityStatement? @relation(fields: [identityStatementId], references: [id], onDelete: SetNull)
   createdAt           DateTime           @default(now())
@@ -99,6 +101,7 @@ model Milestone {
 
   @@index([projectId])
   @@index([feelingId])
+  @@index([userFeelingId])
   @@index([identityStatementId])
 }
 
@@ -144,16 +147,17 @@ model Feeling {
   objectives Objective[]
 }
 
-/// Per-user feelings (future UI); not wired to milestones/objectives yet.
+/// Per-user feelings for milestones and custom labeling.
 model UserFeeling {
-  id        String   @id @default(cuid())
-  userId    String
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  name      String
-  emoji     String
-  sortOrder Int      @default(0)
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id         String      @id @default(cuid())
+  userId     String
+  user       User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name       String
+  emoji      String
+  sortOrder  Int         @default(0)
+  createdAt  DateTime    @default(now())
+  updatedAt  DateTime    @updatedAt
+  milestones Milestone[]
 
   @@unique([userId, name])
   @@index([userId])

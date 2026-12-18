@@ -1,8 +1,13 @@
 import { OverviewMetric } from "@/components/OverviewMetric";
 import { latestProjectUpdateDates } from "@/lib/project-latest-update";
 import { daysSince } from "@/lib/project-update-tone";
+import { ProjectStatus } from "@/generated/prisma/enums";
 import { requireUser } from "@/lib/auth/require-user";
 import { prisma } from "@/lib/prisma";
+import {
+  findTasksForToday,
+  isTaskDoneForToday,
+} from "@/lib/tasks-for-today";
 import { connection } from "next/server";
 
 function startOfDay(date: Date) {
@@ -18,7 +23,7 @@ export async function OverviewActivity() {
   tomorrow.setDate(tomorrow.getDate() + 1);
 
   const owned = { userId: user.id };
-  const [prioProjects, lastUpdates, updatesToday, tasksToday, tasksDoneToday] =
+  const [prioProjects, lastUpdates, updatesToday, tasksForToday, activeProjects] =
     await Promise.all([
       prisma.project.findMany({
         where: { isPrio: true, ...owned },
@@ -30,22 +35,22 @@ export async function OverviewActivity() {
           project: owned,
           date: { gte: today, lt: tomorrow },
         },
-        select: { projectId: true, id: true },
-      }),
-      prisma.task.count({
-        where: {
-          userId: user.id,
-          scheduledAt: { gte: today, lt: tomorrow },
+        select: {
+          projectId: true,
+          id: true,
+          project: { select: { status: true } },
         },
       }),
-      prisma.task.count({
-        where: {
-          userId: user.id,
-          done: true,
-          scheduledAt: { gte: today, lt: tomorrow },
-        },
+      findTasksForToday(user.id, now),
+      prisma.project.count({
+        where: { ...owned, status: ProjectStatus.active },
       }),
     ]);
+
+  const tasksToday = tasksForToday.length;
+  const tasksDoneToday = tasksForToday.filter((task) =>
+    isTaskDoneForToday(task, now),
+  ).length;
 
   const prioTotal = prioProjects.length;
   const prioUpdatedToday = prioProjects.filter((project) => {
@@ -53,10 +58,12 @@ export async function OverviewActivity() {
     return last != null && daysSince(last, now) <= 0;
   }).length;
 
-  const projectsUpdatedToday = new Set(
-    updatesToday.map((update) => update.projectId),
-  ).size;
   const updatesPostedToday = updatesToday.length;
+  const activeProjectsUpdatedToday = new Set(
+    updatesToday
+      .filter((update) => update.project.status === ProjectStatus.active)
+      .map((update) => update.projectId),
+  ).size;
 
   return (
     <section className="min-w-0 rounded-xl border border-black/20 bg-transparent p-4 dark:border-white">
@@ -66,9 +73,14 @@ export async function OverviewActivity() {
       <p className="mt-1 text-xs text-zinc-500">Today</p>
 
       <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
-        <OverviewMetric label="Projects updated">
-          <p className="text-2xl font-light text-foreground">
-            {projectsUpdatedToday}
+        <OverviewMetric label="Active projects updated">
+          <p className="text-foreground">
+            <span className="text-2xl font-light">
+              {activeProjectsUpdatedToday}
+            </span>
+            <span className="text-lg font-extralight text-zinc-400 dark:text-zinc-500">
+              /{activeProjects}
+            </span>
           </p>
         </OverviewMetric>
 
@@ -87,18 +99,12 @@ export async function OverviewActivity() {
           </p>
         </OverviewMetric>
 
-        <OverviewMetric label="Tasks due today">
-          <p className="text-2xl font-light text-foreground">{tasksToday}</p>
-        </OverviewMetric>
-
-        <OverviewMetric label="Today's tasks done" className="col-span-2">
-          <p className="text-2xl font-light text-foreground">
-            {tasksDoneToday}
-            {tasksToday > 0 ? (
-              <span className="ml-2 text-sm font-normal text-zinc-500">
-                of {tasksToday} due today
-              </span>
-            ) : null}
+        <OverviewMetric label="Today's tasks done">
+          <p className="text-foreground">
+            <span className="text-2xl font-light">{tasksDoneToday}</span>
+            <span className="text-lg font-extralight text-zinc-400 dark:text-zinc-500">
+              /{tasksToday}
+            </span>
           </p>
         </OverviewMetric>
       </div>

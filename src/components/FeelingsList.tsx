@@ -57,7 +57,7 @@ export async function FeelingsList() {
     });
 
   return (
-    <ul className="mt-4 max-w-md">
+    <ul className="mt-2">
       {rows.map(({ feeling, usesThisYear: count }) => (
         <li
           key={feeling.id}
