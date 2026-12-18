@@ -9,6 +9,7 @@ import {
   isIdeaTitleDefault,
   normalizeIdeaTitle,
 } from "@/lib/idea-placeholder";
+import { useSpeechToText } from "@/hooks/use-speech-to-text";
 import { useRouter } from "next/navigation";
 import {
   useCallback,
@@ -17,6 +18,21 @@ import {
   useState,
   useTransition,
 } from "react";
+
+function MicIcon({ className }: { className?: string }) {
+  return (
+    <svg
+      aria-hidden
+      viewBox="0 0 20 20"
+      fill="currentColor"
+      className={className}
+    >
+      <path d="M10 12.5a2.5 2.5 0 0 0 2.5-2.5V5a2.5 2.5 0 1 0-5 0v5a2.5 2.5 0 0 0 2.5 2.5Z" />
+      <path d="M5.5 9.5a.75.75 0 0 0-1.5 0A5.75 5.75 0 0 0 10 15.25h.5a5.75 5.75 0 0 0 5.5-5.75.75.75 0 0 0-1.5 0A4.25 4.25 0 0 1 10.5 13.75h-.5A4.25 4.25 0 0 1 5.5 9.5Z" />
+      <path d="M9.25 16.5h1.5a.75.75 0 0 1 .75.75V18a.75.75 0 0 1-.75.75h-1.5a.75.75 0 0 1-.75-.75v-.75a.75.75 0 0 1 .75-.75Z" />
+    </svg>
+  );
+}
 
 export type IdeaListItem = {
   id: string;
@@ -42,7 +58,27 @@ export function IdeasBoard({
   const [originalBody, setOriginalBody] = useState("");
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
+  const appendSpeechToDraft = useCallback((phrase: string) => {
+    setDraft((prev) => {
+      const base = isIdeaPlaceholder(prev) ? "" : prev;
+      const separator =
+        base.length === 0 || /\s$/.test(base) || /^[.,!?;:]/.test(phrase)
+          ? ""
+          : " ";
+      return `${base}${separator}${phrase}`;
+    });
+  }, []);
+
+  const {
+    isSupported: speechSupported,
+    isListening: speechListening,
+    error: speechError,
+    stop: stopSpeech,
+    toggle: toggleSpeech,
+  } = useSpeechToText(appendSpeechToDraft);
+
   const closeEditor = useCallback(() => {
+    stopSpeech();
     const id = expandedId;
     const text = draft;
     const title = titleDraft;
@@ -63,7 +99,11 @@ export function IdeasBoard({
         router.refresh();
       });
     }
-  }, [draft, expandedId, originalBody, originalTitle, router, titleDraft]);
+  }, [draft, expandedId, originalBody, originalTitle, router, stopSpeech, titleDraft]);
+
+  useEffect(() => {
+    if (!expandedId) stopSpeech();
+  }, [expandedId, stopSpeech]);
 
   useEffect(() => {
     if (!expandedId) {
@@ -211,14 +251,57 @@ export function IdeasBoard({
                   aria-label="Idea title"
                 />
               </div>
-              <button
-                type="button"
-                onClick={closeEditor}
-                className="shrink-0 rounded-md px-3 py-1.5 text-sm text-zinc-500 hover:bg-black/5 hover:text-foreground dark:hover:bg-white/10"
-              >
-                Done
-              </button>
+              <div className="flex shrink-0 items-center gap-1">
+                {speechSupported ? (
+                  <div className="flex items-center gap-1">
+                    <span
+                      className={`text-xs ${
+                        speechListening
+                          ? "text-red-600 dark:text-red-400"
+                          : "text-zinc-500"
+                      }`}
+                    >
+                      {speechListening ? "recording" : "dictate"}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={toggleSpeech}
+                      aria-pressed={speechListening}
+                      aria-label={
+                        speechListening
+                          ? "Stop dictation"
+                          : "Dictate note with microphone"
+                      }
+                      className={`inline-flex size-9 items-center justify-center rounded-md ${
+                        speechListening
+                          ? "bg-red-500/15 text-red-600 dark:text-red-400"
+                          : "text-zinc-500 hover:bg-black/5 hover:text-foreground dark:hover:bg-white/10"
+                      }`}
+                    >
+                      <MicIcon className="size-5" />
+                    </button>
+                  </div>
+                ) : null}
+                <button
+                  type="button"
+                  onClick={closeEditor}
+                  className="rounded-md px-3 py-1.5 text-sm text-zinc-500 hover:bg-black/5 hover:text-foreground dark:hover:bg-white/10"
+                >
+                  Done
+                </button>
+              </div>
             </div>
+            {speechError ? (
+              <p className="shrink-0 px-4 text-xs text-red-600 dark:text-red-400 md:px-6">
+                Could not use the microphone ({speechError}). Try Chrome or
+                Safari, or check permissions.
+              </p>
+            ) : null}
+            {speechListening ? (
+              <p className="shrink-0 px-4 text-xs text-zinc-500 md:px-6">
+                Listening… tap the mic again to stop.
+              </p>
+            ) : null}
             <textarea
               ref={textareaRef}
               value={draft}
