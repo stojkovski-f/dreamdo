@@ -57,6 +57,7 @@ export async function seedDemoUser(userId: string) {
     data: {
       name: "Outline chapter 3",
       projectId: novel.id,
+      userId,
       count: 1,
     },
   });
@@ -71,12 +72,14 @@ export async function seedDemoUser(userId: string) {
       {
         name: "Read for 20 minutes",
         projectId: novel.id,
+        userId,
         scheduledAt: today,
         count: 1,
       },
       {
         name: "Morning walk",
         projectId: fitness.id,
+        userId,
         repeating: "xoxoxox",
         repeatingWeekStart: startOfIsoWeek(new Date()),
         count: 3,
@@ -85,6 +88,7 @@ export async function seedDemoUser(userId: string) {
       {
         name: "Inbox zero (personal)",
         projectId: general.id,
+        userId,
         scheduledAt: nextWeek,
         count: 1,
       },

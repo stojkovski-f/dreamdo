@@ -18,6 +18,7 @@ import { isObjectiveReached } from "@/lib/objective-reached";
 import { syncRepeatingTaskViewState } from "@/lib/sync-repeating-task-view";
 import {
   assertFeelingAccess,
+  assertIdentityStatementAccess,
   assertMilestoneAccess,
   assertObjectiveAccess,
   assertProjectAccess,
@@ -129,7 +130,7 @@ export async function createProjectUpdate(projectId: string, formData: FormData)
   revalidateProject(projectId);
 }
 
-async function readMilestoneForm(formData: FormData) {
+async function readMilestoneForm(formData: FormData, userId: string) {
   const title = String(formData.get("title") ?? "").trim();
   if (!title) return null;
 
@@ -141,17 +142,27 @@ async function readMilestoneForm(formData: FormData) {
     feelingId = await assertFeelingAccess(feelingIdRaw);
   }
 
+  const identityStatementIdRaw = String(
+    formData.get("identityStatementId") ?? "",
+  ).trim();
+  let identityStatementId: string | null = null;
+  if (identityStatementIdRaw) {
+    await assertIdentityStatementAccess(identityStatementIdRaw, userId);
+    identityStatementId = identityStatementIdRaw;
+  }
+
   return {
     title,
     description: description || null,
     isAchievement,
     feelingId,
+    identityStatementId,
   };
 }
 
 export async function createMilestone(projectId: string, formData: FormData) {
   const user = await requireUserForAction();
-  const data = await readMilestoneForm(formData);
+  const data = await readMilestoneForm(formData, user.id);
   if (!data) return;
 
   await assertProjectAccess(projectId, user.id);
@@ -169,7 +180,7 @@ export async function createMilestone(projectId: string, formData: FormData) {
 
 export async function updateMilestone(id: string, formData: FormData) {
   const user = await requireUserForAction();
-  const data = await readMilestoneForm(formData);
+  const data = await readMilestoneForm(formData, user.id);
   if (!data) return;
 
   const milestone = await assertMilestoneAccess(id, user.id);
@@ -204,7 +215,7 @@ export async function createTask(projectId: string, formData: FormData) {
   await assertProjectAccess(projectId, user.id);
 
   await prisma.task.create({
-    data: { name, projectId, count: 1 },
+    data: { name, projectId, userId: user.id, count: 1 },
   });
 
   revalidateProject(projectId);
@@ -221,7 +232,12 @@ export async function createTaskQuick(projectId: string | null) {
   }
 
   await prisma.task.create({
-    data: { name: defaultTaskName, projectId: resolvedProjectId, count: 1 },
+    data: {
+      name: defaultTaskName,
+      projectId: resolvedProjectId,
+      userId: user.id,
+      count: 1,
+    },
   });
 
   await refreshTask(resolvedProjectId);
@@ -239,7 +255,12 @@ export async function createTaskAsNextStep(projectId: string) {
   }
 
   const task = await prisma.task.create({
-    data: { name: defaultNextStepTaskName, projectId, count: 1 },
+    data: {
+      name: defaultNextStepTaskName,
+      projectId,
+      userId: user.id,
+      count: 1,
+    },
   });
 
   await prisma.project.update({

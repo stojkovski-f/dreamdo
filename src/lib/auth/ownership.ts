@@ -21,7 +21,7 @@ export async function assertTaskAccess(taskId: string, userId: string) {
   const task = await prisma.task.findFirst({
     where: {
       id: taskId,
-      project: { userId },
+      userId,
     },
   });
   if (!task) notFound();
@@ -35,6 +35,27 @@ export async function assertMilestoneAccess(milestoneId: string, userId: string)
   });
   if (!milestone) notFound();
   return milestone;
+}
+
+export async function assertIdentityStatementAccess(
+  identityStatementId: string,
+  userId: string,
+) {
+  const statement = await prisma.identityStatement.findFirst({
+    where: { id: identityStatementId, userId },
+    select: { id: true },
+  });
+  if (!statement) notFound();
+  return statement;
+}
+
+export async function assertDreamAccess(dreamId: string, userId: string) {
+  const dream = await prisma.dream.findFirst({
+    where: { id: dreamId, userId },
+    select: { id: true },
+  });
+  if (!dream) notFound();
+  return dream;
 }
 
 export async function assertObjectiveAccess(objectiveId: string, userId: string) {

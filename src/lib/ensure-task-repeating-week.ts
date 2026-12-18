@@ -37,7 +37,7 @@ export async function syncTaskRepeatingWeek(taskId: string) {
 
 export async function repeatingTaskIds(userId: string) {
   const tasks = await prisma.task.findMany({
-    where: { project: { userId } },
+    where: { userId },
     select: { id: true, repeating: true },
   });
 

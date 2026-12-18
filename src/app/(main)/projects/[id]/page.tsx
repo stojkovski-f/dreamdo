@@ -10,6 +10,7 @@ import { ProjectMilestonesColumn } from "@/components/ProjectMilestonesColumn";
 import { ProjectUpdatesPanel } from "@/components/ProjectUpdatesPanel";
 import { requireUser } from "@/lib/auth/require-user";
 import { loadFeelingOptions } from "@/lib/feeling-options";
+import { loadIdentityStatementOptions } from "@/lib/identity-options";
 import {
   formatMilestoneDate,
   loadProjectPageData,
@@ -32,9 +33,10 @@ async function ProjectDetail({
   const { id } = await params;
   await connection();
   const user = await requireUser();
-  const [project, feelings] = await Promise.all([
+  const [project, feelings, identityStatements] = await Promise.all([
     loadProjectPageData(id, user.id),
     loadFeelingOptions(),
+    loadIdentityStatementOptions(user.id),
   ]);
   if (!project) notFound();
 
@@ -95,6 +97,7 @@ async function ProjectDetail({
           projectStartedLabel={formatMilestoneDate(projectStartedAt)}
           milestones={mapProjectMilestones(project.milestones)}
           feelings={feelings}
+          identityStatements={identityStatements}
         />
         <ProjectUpdatesPanel>
           <ProjectUpdates

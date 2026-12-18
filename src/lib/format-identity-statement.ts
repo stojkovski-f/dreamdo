@@ -1,13 +1,18 @@
 export type IdentityStatementParts = {
   iam: string;
-  because: string;
+  because: string | null;
   when: string | null;
 };
 
 export function formatIdentityStatement(parts: IdentityStatementParts): string {
+  const becausePart = parts.because?.trim();
   const whenPart = parts.when?.trim();
-  if (whenPart) {
-    return `I am ${parts.iam} because ${parts.because} ${whenPart}`;
+  let text = `I am ${parts.iam}`;
+  if (becausePart) {
+    text += ` because ${becausePart}`;
   }
-  return `I am ${parts.iam} because ${parts.because}`;
+  if (whenPart) {
+    text += ` ${whenPart}`;
+  }
+  return text;
 }

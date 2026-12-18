@@ -18,15 +18,15 @@ export async function findTaskIdsForToday(userId: string, now = new Date()) {
   const [scheduledToday, repeatingCandidates] = await Promise.all([
     prisma.task.findMany({
       where: {
+        userId,
         scheduledAt: { gte: start, lt: end },
-        project: { userId },
       },
       select: { id: true },
     }),
     prisma.task.findMany({
       where: {
+        userId,
         repeating: { not: EMPTY_REPEAT_PATTERN },
-        project: { userId },
       },
       select: {
         id: true,
@@ -62,7 +62,7 @@ export async function findTasksForToday(userId: string, now = new Date()) {
   await syncRepeatingTasksViewState(ids, now);
 
   return prisma.task.findMany({
-    where: { id: { in: ids } },
+    where: { id: { in: ids }, userId },
     orderBy: [{ done: "asc" }, { createdAt: "asc" }],
   });
 }

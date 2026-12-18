@@ -23,9 +23,9 @@ export async function loadCalendarPageData(userId: string) {
   const [tasks, projects] = await Promise.all([
     prisma.task.findMany({
       where: {
+        userId,
         scheduledAt: { not: null },
         done: false,
-        project: { userId },
       },
       select: {
         id: true,

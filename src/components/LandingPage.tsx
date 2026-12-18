@@ -1,6 +1,8 @@
 "use client";
 
+import { LandingBasicsSection } from "@/components/LandingBasicsSection";
 import { LandingShowcaseSliderSlot } from "@/components/LandingShowcaseSliderSlot";
+import type { BasicsArticleMeta } from "@/lib/basics/articles";
 import { isDemoProvisioningEnabledClient } from "@/lib/demo-env";
 import Image from "next/image";
 import Link from "next/link";
@@ -25,7 +27,11 @@ const features = [
   },
 ] as const;
 
-export function LandingPage() {
+export function LandingPage({
+  basicsArticles,
+}: {
+  basicsArticles: BasicsArticleMeta[];
+}) {
   const [banner, setBanner] = useState<string | null>(null);
   const [demoLoading, setDemoLoading] = useState(false);
 
@@ -173,6 +179,8 @@ export function LandingPage() {
             </article>
           ))}
         </section>
+
+        <LandingBasicsSection articles={basicsArticles} />
 
         <LandingShowcaseSliderSlot />
 

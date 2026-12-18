@@ -28,7 +28,7 @@ export async function middleware(request: NextRequest) {
     return NextResponse.next();
   }
 
-  if (pathname === "/manifesto") {
+  if (pathname === "/manifesto" || pathname.startsWith("/basics")) {
     return NextResponse.next();
   }
 

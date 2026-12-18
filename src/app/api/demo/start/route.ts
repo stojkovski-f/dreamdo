@@ -1,3 +1,4 @@
+import { DEMO_USER_COOKIE } from "@/lib/demo-user-cookie";
 import {
   createDemoUserSession,
   endDemoSessionIfActive,
@@ -42,6 +43,13 @@ export async function POST() {
     );
 
     response.cookies.set(SESSION_COOKIE, signSessionToken(userId), {
+      httpOnly: true,
+      sameSite: "lax",
+      secure: process.env.NODE_ENV === "production",
+      path: "/",
+      maxAge,
+    });
+    response.cookies.set(DEMO_USER_COOKIE, userId, {
       httpOnly: true,
       sameSite: "lax",
       secure: process.env.NODE_ENV === "production",

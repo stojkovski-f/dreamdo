@@ -1,6 +1,8 @@
 import { UserKind } from "@/generated/prisma/enums";
 import { getSessionUserId } from "@/lib/auth/session";
-import { ensureActiveDemoUser } from "@/lib/demo-session";
+import { cleanupDemoSessionForMember } from "@/lib/cleanup-demo-leak";
+import { resolveDemoUserIdForCleanup } from "@/lib/demo-user-cookie";
+import { deleteOrphanedTasks, ensureActiveDemoUser } from "@/lib/demo-session";
 import { prisma } from "@/lib/prisma";
 import { notFound, redirect } from "next/navigation";
 
@@ -54,6 +56,15 @@ export async function requireUser(): Promise<SessionUser> {
 
   const user = await loadUser(userId);
   if (!user) redirect("/login");
+
+  await deleteOrphanedTasks();
+  if (user.kind === UserKind.member) {
+    const demoUserId = await resolveDemoUserIdForCleanup(null);
+    if (demoUserId) {
+      await cleanupDemoSessionForMember(user.id, demoUserId);
+    }
+  }
+
   return user;
 }
 
@@ -71,6 +82,15 @@ export async function requireUserForAction(): Promise<SessionUser> {
   if (!user) {
     throw new Error("Not authenticated");
   }
+
+  await deleteOrphanedTasks();
+  if (user.kind === UserKind.member) {
+    const demoUserId = await resolveDemoUserIdForCleanup(null);
+    if (demoUserId) {
+      await cleanupDemoSessionForMember(user.id, demoUserId);
+    }
+  }
+
   return user;
 }
 

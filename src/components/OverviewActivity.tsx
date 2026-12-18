@@ -34,13 +34,13 @@ export async function OverviewActivity() {
       }),
       prisma.task.count({
         where: {
-          project: owned,
+          userId: user.id,
           scheduledAt: { gte: today, lt: tomorrow },
         },
       }),
       prisma.task.count({
         where: {
-          project: owned,
+          userId: user.id,
           done: true,
           scheduledAt: { gte: today, lt: tomorrow },
         },

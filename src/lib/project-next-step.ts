@@ -16,7 +16,7 @@ export async function reconcileProjectNextStep(
   if (!project.nextTaskId) return null;
 
   const task = await prisma.task.findFirst({
-    where: { id: project.nextTaskId, projectId },
+    where: { id: project.nextTaskId, projectId, userId },
     select: { id: true },
   });
 

@@ -44,6 +44,8 @@ model User {
   projects           Project[]
   userFeelings       UserFeeling[]
   identityStatements IdentityStatement[]
+  dreams             Dream[]
+  tasks              Task[]
 
   @@index([kind, expiresAt])
 }
@@ -82,38 +84,44 @@ model Project {
 }
 
 model Milestone {
-  id            String   @id @default(cuid())
-  title         String
-  description   String?
-  isAchievement Boolean  @default(false)
-  projectId     String
-  project       Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
-  feelingId     String?
-  feeling       Feeling? @relation(fields: [feelingId], references: [id], onDelete: SetNull)
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @updatedAt
+  id                  String             @id @default(cuid())
+  title               String
+  description         String?
+  isAchievement       Boolean            @default(false)
+  projectId           String
+  project             Project            @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  feelingId           String?
+  feeling             Feeling?           @relation(fields: [feelingId], references: [id], onDelete: SetNull)
+  identityStatementId String?
+  identityStatement   IdentityStatement? @relation(fields: [identityStatementId], references: [id], onDelete: SetNull)
+  createdAt           DateTime           @default(now())
+  updatedAt           DateTime           @updatedAt
 
   @@index([projectId])
   @@index([feelingId])
+  @@index([identityStatementId])
 }
 
 model Task {
-  id        String   @id @default(cuid())
-  name      String
-  done      Boolean  @default(false)
-  count     Int      @default(1)
-  checked   Int      @default(0)
-  projectId    String?
-  project      Project?  @relation(fields: [projectId], references: [id], onDelete: Cascade)
-  nextStepForProject Project? @relation("ProjectNextTask")
-  scheduledAt  DateTime?
-  repeating             String    @default("-------")
-  repeatingWeekStart    DateTime?
-  repeatingMonthly      Boolean   @default(false)
-  repeatingMonthWeeks   String    @default("0000")
-  createdAt           DateTime  @default(now())
+  id                   String    @id @default(cuid())
+  name                 String
+  done                 Boolean   @default(false)
+  count                Int       @default(1)
+  checked              Int       @default(0)
+  userId               String
+  user                 User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  projectId            String?
+  project              Project?  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  nextStepForProject   Project?  @relation("ProjectNextTask")
+  scheduledAt          DateTime?
+  repeating            String    @default("-------")
+  repeatingWeekStart   DateTime?
+  repeatingMonthly     Boolean   @default(false)
+  repeatingMonthWeeks  String    @default("0000")
+  createdAt            DateTime  @default(now())
 
   @@index([projectId])
+  @@index([userId])
 }
 
 model ProjectUpdate {
@@ -175,15 +183,28 @@ model Objective {
 }
 
 model IdentityStatement {
-  id        String   @id @default(cuid())
-  userId    String
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  iam       String
-  because   String
-  when      String?
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id         String      @id @default(cuid())
+  userId     String
+  user       User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  iam        String
+  because    String?
+  when       String?
+  milestones Milestone[]
+  createdAt  DateTime    @default(now())
+  updatedAt  DateTime    @updatedAt
 
   @@index([userId])
   @@map("identity_statement")
+}
+
+model Dream {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  description String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([userId])
+  @@map("dream")
 }

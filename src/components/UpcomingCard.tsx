@@ -44,7 +44,7 @@ export async function UpcomingCard() {
 
   const tasks = await prisma.task.findMany({
     where: {
-      project: { userId: user.id },
+      userId: user.id,
       scheduledAt: {
         gte: tomorrow,
         lt: end,

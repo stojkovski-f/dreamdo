@@ -1,8 +1,12 @@
 "use client";
 
 import { updateMilestone } from "@/app/projects/actions";
-import { MilestoneStarIcon } from "@/components/MilestoneIcons";
+import {
+  MilestoneFlagIcon,
+  MilestoneStarIcon,
+} from "@/components/MilestoneIcons";
 import type { FeelingOption } from "@/lib/feeling-options";
+import type { IdentityStatementOption } from "@/lib/identity-options";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
@@ -36,6 +40,8 @@ export type MilestoneListRow = {
   isAchievement: boolean;
   feelingId: string | null;
   feelingEmoji: string | null;
+  feelingName: string | null;
+  identityStatementId: string | null;
   projectId: string;
   projectName: string;
 };
@@ -43,11 +49,13 @@ export type MilestoneListRow = {
 function EditMilestoneDialog({
   milestone,
   feelings,
+  identityStatements,
   open,
   onClose,
 }: {
   milestone: MilestoneListRow;
   feelings: FeelingOption[];
+  identityStatements: IdentityStatementOption[];
   open: boolean;
   onClose: () => void;
 }) {
@@ -122,6 +130,21 @@ function EditMilestoneDialog({
             ))}
           </select>
         </label>
+        <label className="text-sm">
+          Identity alignment
+          <select
+            name="identityStatementId"
+            defaultValue={milestone.identityStatementId ?? ""}
+            className={fieldClass}
+          >
+            <option value="">—</option>
+            {identityStatements.map((statement) => (
+              <option key={statement.id} value={statement.id}>
+                {statement.label}
+              </option>
+            ))}
+          </select>
+        </label>
         <label className="flex items-center gap-2 text-sm">
           <input
             name="isAchievement"
@@ -155,9 +178,11 @@ function EditMilestoneDialog({
 export function MilestonesListTable({
   milestones,
   feelings,
+  identityStatements,
 }: {
   milestones: MilestoneListRow[];
   feelings: FeelingOption[];
+  identityStatements: IdentityStatementOption[];
 }) {
   const [editing, setEditing] = useState<MilestoneListRow | null>(null);
 
@@ -171,11 +196,18 @@ export function MilestonesListTable({
           >
             <span className="flex justify-center pt-0.5">
               {milestone.isAchievement ? (
-                <MilestoneStarIcon className="size-5 text-amber-500" />
-              ) : null}
+                <MilestoneStarIcon className="size-7 text-amber-500" />
+              ) : (
+                <MilestoneFlagIcon className="text-xl" />
+              )}
             </span>
             <span
               className="flex justify-center pt-0.5 text-lg leading-none"
+              title={
+                milestone.feelingName
+                  ? `makes me feel ${milestone.feelingName.toLowerCase()}`
+                  : undefined
+              }
               aria-hidden={!milestone.feelingEmoji}
             >
               {milestone.feelingEmoji}
@@ -219,6 +251,7 @@ export function MilestonesListTable({
         <EditMilestoneDialog
           milestone={editing}
           feelings={feelings}
+          identityStatements={identityStatements}
           open
           onClose={() => setEditing(null)}
         />

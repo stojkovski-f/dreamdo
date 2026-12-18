@@ -26,7 +26,7 @@ export async function OverviewSummary() {
       }),
       prisma.task.count({
         where: {
-          project: owned,
+          userId: user.id,
           scheduledAt: { gte: tomorrow, lt: upcomingEnd },
         },
       }),

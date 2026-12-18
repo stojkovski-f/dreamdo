@@ -1,7 +1,12 @@
 import { UserKind } from "@/generated/prisma/enums";
 import { clearSessionCookie } from "@/lib/auth/session";
+import { clearDemoUserCookie } from "@/lib/demo-user-cookie";
 import { demoExpiresAt } from "@/lib/demo-config";
 import { seedDemoUser } from "@/lib/demo-seed";
+import {
+  purgeUserData,
+  removeMemberCopiesOfDemoUserData,
+} from "@/lib/purge-user-data";
 import { prisma } from "@/lib/prisma";
 import bcrypt from "bcryptjs";
 import { randomBytes } from "node:crypto";
@@ -16,13 +21,20 @@ export async function deleteOrphanedTasks() {
 }
 
 /** Removes orphaned demo users past `expiresAt` (e.g. tab closed before cleanup). */
-export async function purgeExpiredDemoUsers() {
-  await prisma.user.deleteMany({
+export async function purgeExpiredDemoUsers(memberId?: string) {
+  const expired = await prisma.user.findMany({
     where: {
       kind: UserKind.demo,
       expiresAt: { lte: new Date() },
     },
+    select: { id: true },
   });
+  for (const { id } of expired) {
+    if (memberId) {
+      await removeMemberCopiesOfDemoUserData(memberId, id);
+    }
+    await purgeUserData(id);
+  }
   await deleteOrphanedTasks();
 }
 
@@ -55,8 +67,9 @@ export async function endDemoSession(userId: string) {
     select: { kind: true },
   });
   await clearSessionCookie();
+  await clearDemoUserCookie();
   if (user?.kind === UserKind.demo) {
-    await prisma.user.delete({ where: { id: userId } });
+    await purgeUserData(userId);
     await deleteOrphanedTasks();
   }
 }
@@ -69,7 +82,7 @@ export async function endDemoSessionIfActive(userId: string | null) {
     select: { kind: true },
   });
   if (user?.kind !== UserKind.demo) return;
-  await prisma.user.delete({ where: { id: userId } });
+  await purgeUserData(userId);
   await deleteOrphanedTasks();
 }
 

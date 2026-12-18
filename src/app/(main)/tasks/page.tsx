@@ -41,7 +41,7 @@ async function AllTasks() {
   const generalProject = await ensureGeneralTasksProject(user.id);
 
   const tasks = await prisma.task.findMany({
-    where: { project: { userId: user.id } },
+    where: { userId: user.id },
     include: { project: { select: { id: true, name: true } } },
     orderBy: [{ done: "asc" }, { createdAt: "asc" }],
   });
@@ -49,7 +49,7 @@ async function AllTasks() {
   await syncRepeatingTasksViewState(tasks.map((task) => task.id));
 
   const tasksForDisplay = await prisma.task.findMany({
-    where: { project: { userId: user.id } },
+    where: { userId: user.id },
     include: { project: { select: { id: true, name: true } } },
     orderBy: [{ done: "asc" }, { createdAt: "asc" }],
   });

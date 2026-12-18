@@ -16,13 +16,13 @@ async function RepeatingTasks() {
   await syncAllRepeatingTasksForDisplay(user.id);
   const repeatingIds = (
     await prisma.task.findMany({
-      where: { repeating: { not: "-------" }, project: { userId: user.id } },
+      where: { userId: user.id, repeating: { not: "-------" } },
       select: { id: true },
     })
   ).map((task) => task.id);
   await syncRepeatingTasksViewState(repeatingIds);
   const tasks = await prisma.task.findMany({
-    where: { project: { userId: user.id } },
+    where: { userId: user.id },
     include: {
       project: { select: { id: true, name: true } },
     },
