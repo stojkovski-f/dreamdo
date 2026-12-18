@@ -3,6 +3,7 @@
 :root {
   --background: #ffffff;
   --foreground: #171717;
+  --manifesto-pen-ink: #0038a8;
 }
 
 @theme inline {
@@ -14,6 +15,7 @@
   :root {
     --background: #0a0a0a;
     --foreground: #ededed;
+    --manifesto-pen-ink: #6ba3ff;
   }
 }
 
@@ -34,4 +36,19 @@ body {
     sans-serif;
   font-weight: 600;
   letter-spacing: -0.025em;
+}
+
+/* White ink PNG → pen blue (matches ManifestoLead / --manifesto-pen-ink) */
+.manifesto-signature {
+  filter: brightness(0) saturate(100%) invert(17%) sepia(89%) saturate(4735%)
+    hue-rotate(212deg) brightness(93%) contrast(101%);
+  opacity: 0.92;
+}
+
+@media (prefers-color-scheme: dark) {
+  .manifesto-signature {
+    filter: brightness(0) saturate(100%) invert(69%) sepia(43%) saturate(1020%)
+      hue-rotate(187deg) brightness(102%) contrast(101%);
+    opacity: 0.95;
+  }
 }

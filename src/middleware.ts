@@ -2,8 +2,6 @@ import { verifySessionToken, SESSION_COOKIE } from "@/lib/auth/session-edge";
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
-const PUBLIC_PATHS = ["/", "/login", "/api/demo/start"];
-
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
@@ -18,18 +16,19 @@ export async function middleware(request: NextRequest) {
   const token = request.cookies.get(SESSION_COOKIE)?.value;
   const userId = await verifySessionToken(token);
 
-  if (pathname === "/" && userId) {
-    return NextResponse.redirect(new URL("/home", request.url));
-  }
-
   if (pathname === "/api/demo/start" || pathname === "/api/demo/end") {
     return NextResponse.next();
   }
 
   if (pathname === "/") {
-    if (userId) {
+    const viewLanding = request.nextUrl.searchParams.get("landing") === "1";
+    if (userId && !viewLanding) {
       return NextResponse.redirect(new URL("/home", request.url));
     }
+    return NextResponse.next();
+  }
+
+  if (pathname === "/manifesto") {
     return NextResponse.next();
   }
 
