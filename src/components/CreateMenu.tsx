@@ -12,6 +12,7 @@ export function CreateMenu({
   const items = [
     { label: "project", href: "/projects/new" },
     { label: "task", href: "/tasks" },
+    { label: "idea", href: "/ideas?new=1" },
     { label: "general progress", href: generalProgressHref },
   ] as const;
   const pathname = usePathname();

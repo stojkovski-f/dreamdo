@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 
+/** Standalone updates column (e.g. project edit). Project view uses {@link ProjectRightRail}. */
 export function ProjectUpdatesPanel({
   children,
 }: {

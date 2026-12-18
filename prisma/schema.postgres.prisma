@@ -45,6 +45,7 @@ model User {
   userFeelings       UserFeeling[]
   identityStatements IdentityStatement[]
   dreams             Dream[]
+  ideas              Idea[]
   tasks              Task[]
 
   @@index([kind, expiresAt])
@@ -211,4 +212,17 @@ model Dream {
 
   @@index([userId])
   @@map("dream")
+}
+
+model Idea {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title     String   @default("Fresh new idea")
+  body      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+  @@map("idea")
 }

@@ -138,12 +138,15 @@ export function ProjectMilestonesColumn({
   milestones,
   feelings,
   identityStatements,
+  placement = "rail",
 }: {
   projectId: string;
   projectStartedLabel: string;
   milestones: ProjectMilestoneItem[];
   feelings: MilestoneFeelingOption[];
   identityStatements: IdentityStatementOption[];
+  /** `main` — under tasks in the left column (&lt;1270px). `rail` — beside tasks (≥1270px). */
+  placement?: "main" | "rail";
 }) {
   const router = useRouter();
   const [, startTransition] = useTransition();
@@ -151,7 +154,13 @@ export function ProjectMilestonesColumn({
   const [editing, setEditing] = useState<ProjectMilestoneItem | null>(null);
 
   return (
-    <aside className="sticky top-8 min-w-0 flex-1 self-start border-l border-black/10 px-6 dark:border-white/10">
+    <aside
+      className={
+        placement === "main"
+          ? "w-full min-w-0 border-t border-black/10 pt-6 dark:border-white/10"
+          : "w-full min-w-0 self-start border-t border-black/10 pt-6 dark:border-white/10 min-[1270px]:border-t-0 min-[1270px]:pt-0 max-[1604px]:min-[1270px]:pr-10 min-[1605px]:sticky min-[1605px]:top-8 min-[1605px]:flex-1 min-[1605px]:border-l min-[1605px]:px-6 min-[1605px]:pr-6"
+      }
+    >
       <div className="flex items-center justify-between gap-2">
         <h2 className="text-sm font-semibold tracking-tight">Milestones</h2>
         <button

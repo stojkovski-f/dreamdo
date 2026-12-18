@@ -94,6 +94,15 @@ export async function assertDreamAccess(dreamId: string, userId: string) {
   return dream;
 }
 
+export async function assertIdeaAccess(ideaId: string, userId: string) {
+  const idea = await prisma.idea.findFirst({
+    where: { id: ideaId, userId },
+    select: { id: true },
+  });
+  if (!idea) notFound();
+  return idea;
+}
+
 export async function assertObjectiveAccess(objectiveId: string, userId: string) {
   const objective = await prisma.objective.findFirst({
     where: { id: objectiveId, project: { userId } },

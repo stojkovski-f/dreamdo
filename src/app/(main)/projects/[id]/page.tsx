@@ -5,9 +5,8 @@ import { ProjectNextStep } from "@/components/ProjectNextStep";
 import { ProjectObjectives } from "@/components/ProjectObjectives";
 import { ProjectTimelineBar } from "@/components/ProjectTimelineBar";
 import { ProjectTasks } from "@/components/ProjectTasks";
-import { ProjectUpdates } from "@/components/ProjectUpdates";
 import { ProjectMilestonesColumn } from "@/components/ProjectMilestonesColumn";
-import { ProjectUpdatesPanel } from "@/components/ProjectUpdatesPanel";
+import { ProjectRightRail } from "@/components/ProjectRightRail";
 import { requireUser } from "@/lib/auth/require-user";
 import {
   loadFeelingOptions,
@@ -62,8 +61,16 @@ async function ProjectDetail({
 
   const projectStartedAt = project.startDate ?? project.createdAt;
 
+  const milestoneProps = {
+    projectId: project.id,
+    projectStartedLabel: formatMilestoneDate(projectStartedAt),
+    milestones: mapProjectMilestones(project.milestones),
+    feelings: milestoneFeelings,
+    identityStatements: identityStatements,
+  };
+
   return (
-    <div className="flex w-full items-start gap-6 px-8 pt-4 pb-16">
+    <div className="flex w-full flex-col items-start gap-8 px-4 pt-4 pb-16 md:px-8 min-[1270px]:flex-row min-[1270px]:gap-6">
       <div className="flex w-full min-w-0 max-w-xl shrink-0 flex-col gap-5">
         <div className="flex flex-wrap items-center gap-3">
           <ProjectStatusChip status={project.status} />
@@ -106,23 +113,17 @@ async function ProjectDetail({
             nextTask && focusTaskId === nextTask.id ? null : (focusTaskId ?? null)
           }
         />
+        <div className="min-[1270px]:hidden">
+          <ProjectMilestonesColumn {...milestoneProps} placement="main" />
+        </div>
       </div>
-      <div className="flex min-w-0 flex-1 items-stretch gap-6">
-        <ProjectMilestonesColumn
-          projectId={project.id}
-          projectStartedLabel={formatMilestoneDate(projectStartedAt)}
-          milestones={mapProjectMilestones(project.milestones)}
-          feelings={milestoneFeelings}
-          identityStatements={identityStatements}
-        />
-        <ProjectUpdatesPanel>
-          <ProjectUpdates
-            projectId={project.id}
-            updates={mapProjectUpdates(project.updates)}
-            variant="panel"
-          />
-        </ProjectUpdatesPanel>
-      </div>
+      <ProjectRightRail
+        projectId={project.id}
+        updates={mapProjectUpdates(project.updates)}
+        milestones={
+          <ProjectMilestonesColumn {...milestoneProps} placement="rail" />
+        }
+      />
     </div>
   );
 }
