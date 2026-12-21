@@ -160,12 +160,12 @@ export function LandingPage({
           href="/manifesto"
           className="mt-16 flex w-full items-center justify-center rounded-2xl border border-black/15 bg-white/60 px-5 py-4 text-sm text-zinc-600 shadow-sm transition-colors hover:bg-white/90 dark:border-white/15 dark:bg-zinc-900/50 dark:text-zinc-400 dark:hover:bg-zinc-900/80"
         >
-          <span className="inline-flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-center">
+          <span className="inline-flex flex-col items-center justify-center gap-2 text-center sm:flex-row sm:flex-wrap sm:gap-x-3 sm:gap-y-1">
             <span className="text-2xl leading-none" aria-hidden>
               📑
             </span>
-            <span>
-              Who is this app for?{" "}
+            <span className="flex flex-col items-center gap-1 sm:flex-row sm:flex-wrap sm:justify-center sm:gap-x-1.5">
+              <span>Who is this app for?</span>
               <span className="font-medium text-foreground underline underline-offset-2">
                 Read the Dreamdo manifesto.
               </span>
