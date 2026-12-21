@@ -1,11 +1,9 @@
-import type { Metadata } from "next";
+import { rootMetadata } from "@/lib/site-seo";
 import { Analytics } from "@vercel/analytics/next";
+import type { Metadata } from "next";
 import "./globals.css";
 
-export const metadata: Metadata = {
-  title: "Dreamdo",
-  description: "Dreamdo",
-};
+export const metadata: Metadata = rootMetadata;
 
 export default function RootLayout({
   children,

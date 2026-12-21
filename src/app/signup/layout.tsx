@@ -1,4 +1,17 @@
+import { siteName } from "@/lib/site-seo";
+import type { Metadata } from "next";
 import { Suspense } from "react";
+
+export const metadata: Metadata = {
+  title: "Early access",
+  description: `Join the ${siteName} waitlist — get notified at launch and early subscriber offers.`,
+  alternates: { canonical: "/signup" },
+  openGraph: {
+    url: "/signup",
+    title: `Early access | ${siteName}`,
+    description: `Join the ${siteName} waitlist — get notified at launch and early subscriber offers.`,
+  },
+};
 
 export default function SignUpLayout({
   children,

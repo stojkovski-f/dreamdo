@@ -26,8 +26,14 @@ export async function generateMetadata({
   const article = getBasicsArticle(slug);
   if (!article) return { title: "Article" };
   return {
-    title: `${article.title} · Dreamdo`,
+    title: article.title,
     description: article.description,
+    alternates: { canonical: `/basics/${slug}` },
+    openGraph: {
+      url: `/basics/${slug}`,
+      title: article.title,
+      description: article.description,
+    },
   };
 }
 

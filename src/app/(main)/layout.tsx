@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { CreateMenuSlot } from "@/components/CreateMenuSlot";
 import { DemoSessionBannerSlot } from "@/components/DemoSessionBannerSlot";
 import { HeaderTitle } from "@/components/HeaderTitle";
@@ -7,6 +8,10 @@ import { TopPrioNavLabel } from "@/components/TopPrioNavLabel";
 import { UserMenuSlot } from "@/components/UserMenuSlot";
 import { WorkAreaTitle } from "@/components/WorkAreaTitle";
 import { Suspense } from "react";
+
+export const metadata: Metadata = {
+  robots: { index: false, follow: false },
+};
 
 export default function MainLayout({ children }: LayoutProps<"/">) {
   return (

@@ -14,10 +14,18 @@ import {
 } from "@/app/manifesto/manifesto-typography";
 import type { Metadata } from "next";
 
+const manifestoDescription =
+  "Who Dreamdo is for — dreamers, makers, and anyone ready to turn meaningful projects into real progress.";
+
 export const metadata: Metadata = {
   title: "The Dreamdo Manifesto",
-  description:
-    "Who Dreamdo is for — dreamers, makers, and anyone ready to turn meaningful projects into real progress.",
+  description: manifestoDescription,
+  alternates: { canonical: "/manifesto" },
+  openGraph: {
+    url: "/manifesto",
+    title: "The Dreamdo Manifesto",
+    description: manifestoDescription,
+  },
 };
 
 export default function ManifestoPage() {
