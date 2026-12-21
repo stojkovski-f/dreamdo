@@ -36,7 +36,8 @@ export async function middleware(request: NextRequest) {
     pathname === "/login" ||
     pathname === "/signup" ||
     pathname === "/forgot-password" ||
-    pathname === "/reset-password"
+    pathname === "/reset-password" ||
+    pathname === "/confirm-subscriber"
   ) {
     if (userId) {
       return NextResponse.redirect(new URL("/home", request.url));

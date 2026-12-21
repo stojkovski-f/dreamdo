@@ -7,13 +7,23 @@ import { useSearchParams } from "next/navigation";
 import { useCallback, useState } from "react";
 
 function statusMessage(params: URLSearchParams) {
-  if (params.get("subscribed") === "1") {
-    const updated = params.get("updated") === "1";
+  const withFeedback = params.get("feedback") === "1";
+
+  if (params.get("confirm_sent") === "1") {
     return {
       tone: "success" as const,
-      text: updated
-        ? "Thanks — your subscription and feedback are saved."
-        : "You're on the list. We'll email you when we launch or have offers.",
+      text: withFeedback
+        ? "Thanks for your feedback and subscription! We've sent a confirmation link to your email."
+        : "Successfully subscribed! We have sent a confirmation link to your email.",
+    };
+  }
+
+  if (params.get("subscribed") === "1" && params.get("confirmed") === "1") {
+    return {
+      tone: "success" as const,
+      text: withFeedback
+        ? "Thanks for subscribing and for your feedback — it really helps. You're on the list, and we'll reach out as soon as we have news."
+        : "You are on the list! We'll reach out as soon as we have some news.",
     };
   }
 
@@ -25,6 +35,18 @@ function statusMessage(params: URLSearchParams) {
     return {
       tone: "error" as const,
       text: "Please agree to receive promotional emails and product updates.",
+    };
+  }
+  if (error === "send") {
+    return {
+      tone: "error" as const,
+      text: "We could not send the confirmation email. Try again later.",
+    };
+  }
+  if (error === "email_not_configured") {
+    return {
+      tone: "error" as const,
+      text: "Email is not configured on this server. Contact support to subscribe.",
     };
   }
 
@@ -213,7 +235,7 @@ export default function SignUpPage() {
             className={
               status.tone === "error"
                 ? "text-sm text-red-600 dark:text-red-400"
-                : "text-sm text-emerald-700 dark:text-emerald-400"
+                : "text-center text-sm text-emerald-700 dark:text-emerald-400"
             }
           >
             {status.text}

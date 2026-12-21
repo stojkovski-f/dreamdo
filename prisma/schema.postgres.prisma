@@ -60,13 +60,16 @@ model User {
 }
 
 model ReleaseSubscriber {
-  id          String   @id @default(cuid())
-  email       String   @unique
-  consentedAt DateTime
-  rating      Int?
-  feedback    String?
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @default(now()) @updatedAt
+  id                      String    @id @default(cuid())
+  email                   String    @unique
+  consentedAt             DateTime
+  confirmedAt             DateTime?
+  confirmationTokenHash   String?
+  confirmationExpiresAt   DateTime?
+  rating                  Int?
+  feedback                String?
+  createdAt               DateTime  @default(now())
+  updatedAt               DateTime  @default(now()) @updatedAt
 }
 
 model Project {

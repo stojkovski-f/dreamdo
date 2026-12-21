@@ -1,5 +1,7 @@
 "use server";
 
+import { isEmailConfigured } from "@/lib/email";
+import { releaseSubscriberConfirmationEmailForRecord } from "@/lib/release-subscriber-confirm-store";
 import { prisma } from "@/lib/prisma";
 import { redirect } from "next/navigation";
 
@@ -36,35 +38,59 @@ export async function subscribeReleaseAction(formData: FormData) {
     redirect("/signup?error=consent_required");
   }
 
+  if (!isEmailConfigured()) {
+    redirect("/signup?error=email_not_configured");
+  }
+
   const existing = await prisma.releaseSubscriber.findUnique({
     where: { email },
-    select: { id: true },
+    select: { id: true, confirmedAt: true },
   });
 
   const feedbackFields = {
     ...(rating !== null ? { rating } : {}),
     ...(feedback !== null ? { feedback } : {}),
   };
+  const submittedFeedback = rating !== null || feedback !== null;
+  const feedbackQuery = submittedFeedback ? "&feedback=1" : "";
+
+  let subscriberId: string;
 
   if (existing) {
-    await prisma.releaseSubscriber.update({
+    const updated = await prisma.releaseSubscriber.update({
       where: { email },
       data: {
         consentedAt: new Date(),
         ...feedbackFields,
       },
+      select: { id: true, confirmedAt: true },
     });
-    redirect("/signup?subscribed=1&updated=1");
+    subscriberId = updated.id;
+
+    if (updated.confirmedAt) {
+      redirect(
+        `/signup?subscribed=1&updated=1&confirmed=1${feedbackQuery}`,
+      );
+    }
+  } else {
+    const created = await prisma.releaseSubscriber.create({
+      data: {
+        email,
+        consentedAt: new Date(),
+        rating,
+        feedback,
+      },
+      select: { id: true },
+    });
+    subscriberId = created.id;
   }
 
-  await prisma.releaseSubscriber.create({
-    data: {
-      email,
-      consentedAt: new Date(),
-      rating,
-      feedback,
-    },
-  });
+  try {
+    await releaseSubscriberConfirmationEmailForRecord(subscriberId);
+  } catch (error) {
+    console.error("Subscriber confirmation email failed", error);
+    redirect("/signup?error=send");
+  }
 
-  redirect("/signup?subscribed=1");
+  redirect(`/signup?confirm_sent=1${feedbackQuery}`);
 }
