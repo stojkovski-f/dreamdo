@@ -1,0 +1,365 @@
+/* Scoped styles for /christmas/card — delete with holiday feature */
+
+.christmas-scene {
+  --christmas-red: #b91c1c;
+  --christmas-green: #166534;
+  --christmas-gold: #ca8a04;
+}
+
+@keyframes christmas-twinkle {
+  0%,
+  100% {
+    opacity: 0.15;
+    transform: scale(0.8);
+  }
+  50% {
+    opacity: 0.85;
+    transform: scale(1.1);
+  }
+}
+
+@keyframes christmas-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes christmas-lid-open {
+  to {
+    transform: translateY(-120%) rotate(-18deg);
+    opacity: 0;
+  }
+}
+
+.christmas-sparkle {
+  animation: christmas-twinkle 2.8s ease-in-out infinite;
+}
+
+@keyframes christmas-snowfall-fall {
+  0% {
+    transform: translateY(-32vh) translateX(0);
+  }
+  100% {
+    transform: translateY(112vh) translateX(var(--snow-drift, 12px));
+  }
+}
+
+.christmas-snowfall-flake {
+  position: absolute;
+  top: 0;
+  border-radius: 50%;
+  background: #fff;
+  transform: translateY(-32vh);
+  animation: christmas-snowfall-fall var(--snow-duration, 14s) linear infinite;
+  animation-delay: var(--snow-delay, 0s);
+  animation-fill-mode: backwards;
+  will-change: transform;
+}
+
+@keyframes christmas-falling-star-path {
+  0% {
+    transform: translateY(var(--star-start-y, 0vh)) translateX(0);
+    opacity: 0;
+  }
+  7% {
+    opacity: 0.95;
+  }
+  100% {
+    transform: translate(
+        var(--star-drift, 12px),
+        calc(var(--star-start-y, 0vh) + var(--star-travel-y, 58vh))
+      );
+    opacity: 0;
+  }
+}
+
+@keyframes christmas-falling-star-flicker {
+  0%,
+  100% {
+    filter: drop-shadow(0 0 3px rgba(255, 236, 179, 0.45))
+      brightness(0.75);
+  }
+  50% {
+    filter: drop-shadow(0 0 6px rgba(255, 236, 179, 0.95))
+      brightness(1.15);
+  }
+}
+
+@keyframes christmas-falling-star-spin {
+  from {
+    rotate: 0deg;
+  }
+  to {
+    rotate: 360deg;
+  }
+}
+
+.christmas-falling-star {
+  position: absolute;
+  top: 0;
+  animation: christmas-falling-star-path var(--star-duration, 5s) ease-out
+    var(--star-delay, 0s) infinite;
+  animation-fill-mode: backwards;
+}
+
+.christmas-falling-star-stack {
+  position: relative;
+  display: inline-block;
+  opacity: inherit;
+}
+
+.christmas-falling-star-glyph-wrap {
+  position: relative;
+  z-index: 1;
+  display: block;
+  animation: christmas-falling-star-spin var(--star-spin-duration, 3.5s)
+    linear infinite;
+}
+
+.christmas-falling-star-tail {
+  position: absolute;
+  left: 50%;
+  bottom: calc(50% - 1px);
+  width: 3px;
+  height: var(--tail-length, 48px);
+  transform: translateX(-50%);
+  transform-origin: center bottom;
+  border-radius: 999px;
+  background: linear-gradient(
+    to top,
+    rgba(255, 252, 220, 0.95) 0%,
+    rgba(255, 210, 90, 0.5) 18%,
+    rgba(255, 195, 75, 0.28) 42%,
+    rgba(255, 180, 60, 0.1) 72%,
+    transparent 100%
+  );
+  pointer-events: none;
+}
+
+.christmas-falling-star-tail-glow {
+  width: 9px;
+  margin-left: -3px;
+  filter: blur(5px);
+}
+
+.christmas-falling-star-glyph {
+  display: block;
+  font-size: var(--star-size, 18px);
+  line-height: 1;
+  filter: drop-shadow(0 0 5px rgba(255, 236, 179, 0.75))
+    brightness(1);
+  animation: christmas-falling-star-flicker var(--flicker-duration, 0.6s)
+    ease-in-out infinite;
+}
+
+.christmas-gift-float {
+  animation: christmas-float 3s ease-in-out infinite;
+}
+
+.christmas-lid-opening {
+  animation: christmas-lid-open 0.55s ease-out forwards;
+}
+
+@keyframes christmas-message-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.christmas-message-in {
+  animation: christmas-message-in 0.4s ease-out forwards;
+}
+
+@keyframes christmas-card-cta-in {
+  from {
+    opacity: 0;
+    transform: translateY(-14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.christmas-card-cta-in {
+  opacity: 0;
+  animation: christmas-card-cta-in 0.55s ease-out 2s forwards;
+}
+
+/* Outer ring = candy stripes; inner panel = normal glass fill */
+.christmas-message-candy-frame {
+  padding: 7px;
+  background: repeating-linear-gradient(
+    -52deg,
+    #dc2626 0,
+    #dc2626 9px,
+    #ffffff 9px,
+    #ffffff 18px
+  );
+  box-shadow:
+    0 0 0 1px rgba(127, 29, 29, 0.45),
+    0 22px 44px -18px rgba(0, 0, 0, 0.5);
+}
+
+.christmas-message-card-inner {
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  background: mintcream;
+  color: #0a0a0a;
+}
+
+@keyframes christmas-deco-host-pop {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.32);
+  }
+  10% {
+    opacity: 1;
+  }
+  /* ~94% of travel in the first quarter — past the message before easing */
+  26% {
+    opacity: 1;
+    transform: translate(
+        calc(-50% + var(--tx) * 0.94),
+        calc(-50% + var(--ty) * 0.94)
+      )
+      scale(1);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(calc(-50% + var(--tx)), calc(-50% + var(--ty)))
+      scale(1);
+  }
+}
+
+@keyframes christmas-deco-host-drift {
+  from {
+    transform: translate(calc(-50% + var(--tx)), calc(-50% + var(--ty)));
+  }
+  to {
+    transform: translate(
+      calc(-50% + var(--tx) + var(--drift-x)),
+      calc(-50% + var(--ty) + var(--drift-y))
+    );
+  }
+}
+
+@keyframes christmas-deco-body-spin {
+  from {
+    rotate: 0deg;
+  }
+  to {
+    rotate: 360deg;
+  }
+}
+
+.christmas-deco-host {
+  position: absolute;
+  left: 50%;
+  top: calc(38% - 3rem);
+  width: var(--size);
+  height: var(--size);
+  pointer-events: none;
+  opacity: 0;
+  animation:
+    christmas-deco-host-pop 2.35s cubic-bezier(0.14, 0.55, 0.2, 1) forwards,
+    christmas-deco-host-drift 36s linear 2.35s forwards;
+}
+
+.christmas-deco-body {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  align-items: center;
+  justify-content: center;
+  animation: christmas-deco-body-spin var(--spin-duration, 5s) linear infinite;
+}
+
+.christmas-deco-thrown-emoji {
+  font-size: var(--size);
+  line-height: 1;
+}
+
+/* One-shot passes toggled in ChristmasCardSantaSlide (10s each) */
+.christmas-santa-slide-img {
+  position: absolute;
+  bottom: max(5rem, 14vh);
+  left: 0;
+  width: clamp(6.5rem, 32vw, 10.5rem);
+  height: auto;
+  animation-duration: 10s;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+
+@keyframes christmas-santa-slide-to-right {
+  from {
+    transform: translateX(-115vw) scaleX(-1);
+  }
+  to {
+    transform: translateX(115vw) scaleX(-1);
+  }
+}
+
+@keyframes christmas-santa-slide-to-left {
+  from {
+    transform: translateX(115vw) scaleX(1);
+  }
+  to {
+    transform: translateX(-115vw) scaleX(1);
+  }
+}
+
+.christmas-santa-slide-to-right {
+  animation-name: christmas-santa-slide-to-right;
+}
+
+.christmas-santa-slide-to-left {
+  animation-name: christmas-santa-slide-to-left;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .christmas-sparkle,
+  .christmas-gift-float,
+  .christmas-lid-opening,
+  .christmas-message-in,
+  .christmas-card-cta-in,
+  .christmas-deco-host,
+  .christmas-deco-body,
+  .christmas-snowfall-flake {
+    animation: none;
+  }
+
+  .christmas-snowfall,
+  .christmas-falling-stars {
+    display: none;
+  }
+
+  .christmas-falling-star,
+  .christmas-falling-star-glyph-wrap,
+  .christmas-falling-star-glyph {
+    animation: none;
+  }
+
+  .christmas-santa-slide-img {
+    animation: none;
+    opacity: 0;
+    visibility: hidden;
+  }
+
+  .christmas-deco-host {
+    opacity: 0;
+  }
+
+  .christmas-message-in,
+  .christmas-card-cta-in {
+    opacity: 1;
+    transform: none;
+  }
+}

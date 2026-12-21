@@ -1,0 +1,39 @@
+/* Lightweight faux-snow for /christmas/send — delete with holiday feature */
+
+.christmas-snow-dots {
+  z-index: 1;
+  background-repeat: repeat;
+  background-image:
+    radial-gradient(circle at 14% 22%, rgb(255 255 255 / 0.96) 1.1px, transparent 1.55px),
+    radial-gradient(circle at 71% 38%, rgb(230 240 255 / 0.5) 3.25px, transparent 3.85px),
+    radial-gradient(circle at 43% 78%, rgb(255 255 255 / 0.7) 0.45px, transparent 0.75px),
+    radial-gradient(circle at 88% 11%, rgb(220 235 255 / 0.88) 2.4px, transparent 2.95px),
+    radial-gradient(circle at 27% 61%, rgb(255 255 255 / 0.42) 0.35px, transparent 0.65px),
+    radial-gradient(circle at 56% 9%, rgb(245 250 255 / 0.8) 1.6px, transparent 2.05px),
+    radial-gradient(circle at 9% 87%, rgb(255 255 255 / 0.58) 2.85px, transparent 3.4px),
+    radial-gradient(circle at 63% 54%, rgb(235 245 255 / 0.38) 0.5px, transparent 0.8px),
+    radial-gradient(circle at 34% 41%, rgb(255 255 255 / 0.92) 3.6px, transparent 4.2px),
+    radial-gradient(circle at 79% 72%, rgb(240 248 255 / 0.55) 0.65px, transparent 1px);
+  background-size:
+    200px 260px,
+    290px 240px,
+    165px 300px,
+    250px 200px,
+    330px 280px,
+    155px 245px,
+    220px 185px,
+    275px 305px,
+    340px 260px,
+    180px 220px;
+  background-position:
+    0 0,
+    47px 83px,
+    19px 124px,
+    103px 31px,
+    62px 156px,
+    134px 67px,
+    88px 142px,
+    26px 48px,
+    71px 98px,
+    118px 12px;
+}

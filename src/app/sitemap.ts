@@ -25,6 +25,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "monthly",
       priority: 0.8,
     },
+    {
+      url: `${base}/christmas/send`,
+      lastModified,
+      changeFrequency: "weekly",
+      priority: 0.75,
+    },
   ];
 
   const basicsRoutes: MetadataRoute.Sitemap = getBasicsArticleSlugs().map(
