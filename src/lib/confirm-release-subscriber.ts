@@ -1,6 +1,7 @@
 import {
   hashSubscriberConfirmationToken,
 } from "@/lib/subscriber-confirmation";
+import { notifyReleaseSubscriberConfirmedIfEligible } from "@/lib/release-subscriber-notify";
 import { prisma } from "@/lib/prisma";
 
 export type ConfirmSubscriberResult = "success" | "expired";
@@ -30,6 +31,8 @@ export async function confirmReleaseSubscriberByToken(
     return "expired";
   }
 
+  const newlyConfirmed = !subscriber.confirmedAt;
+
   await prisma.releaseSubscriber.update({
     where: { id: subscriber.id },
     data: {
@@ -38,6 +41,10 @@ export async function confirmReleaseSubscriberByToken(
       confirmationExpiresAt: null,
     },
   });
+
+  if (newlyConfirmed) {
+    await notifyReleaseSubscriberConfirmedIfEligible();
+  }
 
   return "success";
 }
